@@ -14,7 +14,7 @@ importers:
         specifier: ^6.8.11
         version: 6.8.11
     devDependencies:
-      '@obs-config-loader/core':
+      '@turboconfig-loader/core':
         specifier: workspace:^
         version: link:../../packages/core
       '@types/node':

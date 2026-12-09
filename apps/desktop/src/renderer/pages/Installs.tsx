@@ -28,7 +28,7 @@ export function InstallsPage({ installs, refresh, go, applyRepo }: {
   const [dialog, setDialog] = useState<'get' | 'build' | 'second' | null>(null)
   const loadPresets = () => window.obsLoader.repos.list().then(setPresets).catch(() => setPresets([]))
   useEffect(() => { void loadPresets() }, [])
-  const changed = async () => { await refresh(); await loadPresets(); window.dispatchEvent(new Event('obscl:issues')) }
+  const changed = async () => { await refresh(); await loadPresets(); window.dispatchEvent(new Event('turboconfig:issues')) }
   const reread = async () => { await window.obsLoader.app.refresh(); setTick((n) => n + 1); await changed() }
 
   const addPortable = async () => {

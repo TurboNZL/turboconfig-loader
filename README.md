@@ -19,7 +19,7 @@ the list of plugins it needs. The same setup works on Linux, Windows and macOS, 
 ## Install
 Every merge to `main` publishes a release with installers; installed copies update themselves.
 
-| OS | Download from the [latest release](https://github.com/TurboNZL/obs-config-loader/releases/latest) |
+| OS | Download from the [latest release](https://github.com/TurboNZL/turboconfig-loader/releases/latest) |
 |---|---|
 | Linux (Debian, Ubuntu, Kubuntu) | `turboconfig-loader-<version>-linux-amd64.deb` (or the `.AppImage`, which needs no root) |
 | Windows | `turboconfig-loader-<version>-win-x64.exe` |

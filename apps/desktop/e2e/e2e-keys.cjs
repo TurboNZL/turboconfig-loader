@@ -1,5 +1,5 @@
 // Saving a setup with and without stream keys, and loading both, through the screens.
-//   xvfb-run -a node e2e/e2e-keys.cjs   (after `pnpm --filter @obs-config-loader/desktop build`)
+//   xvfb-run -a node e2e/e2e-keys.cjs   (after `pnpm --filter @turboconfig-loader/desktop build`)
 const { _electron: electron } = require('playwright')
 const fs = require('fs'), path = require('path'), os = require('os')
 const JSZip = require(require.resolve('jszip', { paths: [path.resolve(__dirname, '../../../packages/core')] }))
@@ -23,8 +23,8 @@ const withKeys = path.join(root, 'with-keys.obsbundle'), noKeys = path.join(root
 
 ;(async () => {
   const app = await electron.launch({
-    executablePath: process.env.OBSCL_PACKAGED || APP + '/node_modules/electron/dist/electron',
-    args: [...(process.env.OBSCL_PACKAGED ? [] : [APP]), '--no-sandbox', '--user-data-dir=' + path.join(root, 'ud')],
+    executablePath: process.env.TURBOCONFIG_PACKAGED || APP + '/node_modules/electron/dist/electron',
+    args: [...(process.env.TURBOCONFIG_PACKAGED ? [] : [APP]), '--no-sandbox', '--user-data-dir=' + path.join(root, 'ud')],
     env: { ...process.env, HOME: home, XDG_CONFIG_HOME: '' },
   })
   const page = await app.firstWindow()

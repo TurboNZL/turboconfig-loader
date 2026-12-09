@@ -90,7 +90,7 @@ export function PresetTile({ repo, installs, gh, refresh, patch, apply, go, noti
   const [clash, setClash] = useState<{ files: string[]; clashes?: string[]; cmp: OnlineComparison | null } | null>(null)
   useEffect(() => { if (online) void window.obsLoader.repos.check(repo.path).then((r) => { setChecked(true); patch(r.repo) }); else setChecked(true) }, [repo.path, online, tick]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (online && checked && (st.behind > 0 || st.ahead > 0)) void window.obsLoader.repos.compare(repo.path).then(setCmp); else setCmp(null) }, [online, checked, st.behind, st.ahead, repo.path])
-  useEffect(() => { const h = () => setOpen(false); window.addEventListener('obscl:script-opened', h); return () => window.removeEventListener('obscl:script-opened', h) }, [])
+  useEffect(() => { const h = () => setOpen(false); window.addEventListener('turboconfig:script-opened', h); return () => window.removeEventListener('turboconfig:script-opened', h) }, [])
 
   const [renaming, setRenaming] = useState(false)
   const [newName, setNewName] = useState('')
@@ -355,7 +355,7 @@ export function PresetTile({ repo, installs, gh, refresh, patch, apply, go, noti
           ]}
         />
       )}
-      {sorting && <ConflictPanel presetPath={repo.path} presetName={repo.name} obsName={obsName} onClose={() => setSorting(false)} onDone={() => { void refresh(); window.dispatchEvent(new Event('obscl:issues')) }} />}
+      {sorting && <ConflictPanel presetPath={repo.path} presetName={repo.name} obsName={obsName} onClose={() => setSorting(false)} onDone={() => { void refresh(); window.dispatchEvent(new Event('turboconfig:issues')) }} />}
     </section>
   )
 }

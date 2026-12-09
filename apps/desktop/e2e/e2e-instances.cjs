@@ -2,7 +2,7 @@
 // (it behaves the way the real one has to for this to work: it honours --env=XDG_CONFIG_HOME and then writes OBS's settings
 // folder there), so this proves the app builds the right command, tells instances apart while running, and verifies the result.
 // It does NOT prove that real Flatpak honours --env=XDG_CONFIG_HOME: only a real machine can.
-//   xvfb-run -a node e2e/e2e-instances.cjs   (after `pnpm --filter @obs-config-loader/desktop build`)
+//   xvfb-run -a node e2e/e2e-instances.cjs   (after `pnpm --filter @turboconfig-loader/desktop build`)
 const { _electron: electron } = require('playwright')
 const fs = require('fs'), path = require('path'), os = require('os')
 const APP = path.resolve(__dirname, '..')
@@ -43,8 +43,8 @@ fs.chmodSync(path.join(bin, 'flatpak'), 0o755)
 
 ;(async () => {
   const app = await electron.launch({
-    executablePath: process.env.OBSCL_PACKAGED || APP + '/node_modules/electron/dist/electron',
-    args: [...(process.env.OBSCL_PACKAGED ? [] : [APP]), '--no-sandbox', '--user-data-dir=' + path.join(root, 'ud')],
+    executablePath: process.env.TURBOCONFIG_PACKAGED || APP + '/node_modules/electron/dist/electron',
+    args: [...(process.env.TURBOCONFIG_PACKAGED ? [] : [APP]), '--no-sandbox', '--user-data-dir=' + path.join(root, 'ud')],
     env: { ...process.env, HOME: home, XDG_CONFIG_HOME: '', PATH: `${bin}:${process.env.PATH}` },
   })
   const page = await app.firstWindow()

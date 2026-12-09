@@ -1,5 +1,6 @@
 import * as fs from 'node:fs'
 import * as nodePath from 'node:path'
+import { APP_DIR, OLD_APP_DIR } from './appdir.js'
 import type { Host, InstallKind, ObsInstall } from './detect.js'
 
 /**
@@ -49,7 +50,9 @@ export function instancePaths(base: ObsInstall, host: Host, name: string): Insta
     dataHome = p.join(app, 'data', 'instances', slug)
   } else {
     const dataRoot = host.env.XDG_DATA_HOME || p.join(host.home, '.local', 'share')
-    const root = p.join(dataRoot, 'obs-config-loader', 'instances', slug)
+    // instances made before the rename live under the old folder name and stay there
+    const old = p.join(dataRoot, OLD_APP_DIR, 'instances', slug)
+    const root = host.exists(old) ? old : p.join(dataRoot, APP_DIR, 'instances', slug)
     configHome = p.join(root, 'config')
     dataHome = p.join(root, 'data')
   }

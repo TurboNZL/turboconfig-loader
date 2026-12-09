@@ -1,18 +1,28 @@
 {
   "engine": {
     "repo": "TurboNZL/turboengine",
-    "ref": "20a7deef5e25c454ea1b90f6dddd903331fc44b7"
+    "ref": "876d5f3e20d40815dfdb3c26c53d2f60dffa37d6"
   },
   "modules": [
     "release-pipeline",
+    "prebuilt-release",
     "updaters",
     "appearance",
     "guides-and-docs",
     "logos",
     "window-frame",
-    "backup-bundle"
+    "backup-bundle",
+    "engine-sync"
   ],
   "themes": "on",
   "moved": {},
-  "notes": "turbothemes is vendored in vendor/turbothemes (scripts/sync-themes.mjs refreshes it) because pnpm cannot fetch the themes/ sub-folder from every environment; apps still get newer themes at run time. Modules in use: appearance (picker, theme start), release-pipeline (auto-pr, check, release), updaters (electron/updater.ts, debInstall.ts, updateErrors.ts, Updates card in About; no GitHub-token field because the repo is public), logos (emblem `load`, colour #2fd27a). window-frame (opt-in theme-drawn title bar; single-instance was already there; no GPU-mode/Discord parts) and guides-and-docs (Guides tab over docs/guides + README, markdown.ts verbatim) are copied. Everything the engine marks mandatory for a desktop app is now in. The bundle format in docs/FORMAT.md is this app's own (backup-bundle is the pattern, not the code). Core is a plain TS package with no Electron dependency."
+  "notes": "turbothemes is vendored in vendor/turbothemes (scripts/sync-themes.mjs refreshes it) because pnpm cannot fetch the themes/ sub-folder from every environment; apps still get newer themes at run time. Modules in use: appearance (picker, theme start), release-pipeline (auto-pr, check, release), updaters (electron/updater.ts, debInstall.ts, updateErrors.ts, Updates card in About; no GitHub-token field because the repo is public), logos (emblem `load`, colour #2fd27a). window-frame (opt-in theme-drawn title bar; single-instance was already there; no GPU-mode/Discord parts) and guides-and-docs (Guides tab over docs/guides + README, markdown.ts verbatim) are copied. Everything the engine marks mandatory for a desktop app is now in. The bundle format in docs/FORMAT.md is this app's own (backup-bundle is the pattern, not the code). Core is a plain TS package with no Electron dependency. 2026-12-09: repinned; `prebuilt-release` is the engine's main-only form plus TurboMusic's update feeds on a rolling `updates` release (.github/workflows/build.yml, electron/updater.ts + blockmapUrl.ts); there is no auto-pr.yml or release.yml any more (direct push to main). engine-sync adopted (syncIgnore lists what this app adapted: the web-app `appearance` files do not apply to an Electron renderer, whose picker is components/AppearancePicker.tsx). The app is called TurboConfig Loader; the GitHub repository is TurboNZL/turboconfig-loader; presets stay OBS-Config-<name>.",
+  "syncCheck": "pnpm install --ignore-scripts && pnpm -r typecheck && pnpm -r test",
+  "buildWorkflow": "build.yml",
+  "syncIgnore": [
+    "prebuilt-release/*",
+    "release-pipeline/.github/workflows/*",
+    "appearance/*",
+    "logos/scripts/logo/emblems/*"
+  ]
 }

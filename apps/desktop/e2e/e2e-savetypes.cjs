@@ -1,6 +1,6 @@
 // The three ways a preset is saved (this computer, GitHub, a file), link and unlink, the grid, the preview of changes, the
 // "where is each part kept" table, the extras file, a script folder that is kept with the preset, and the Home page.
-//   xvfb-run -a node e2e/e2e-savetypes.cjs     (after `pnpm --filter @obs-config-loader/desktop build`)
+//   xvfb-run -a node e2e/e2e-savetypes.cjs     (after `pnpm --filter @turboconfig-loader/desktop build`)
 const { _electron: electron } = require('playwright')
 const fs = require('fs'), path = require('path'), os = require('os')
 const { execFileSync } = require('child_process')
@@ -40,8 +40,8 @@ fs.writeFileSync(path.join(cfg, 'user.ini'), '[Basic]\nProfile=Main\nProfileDir=
 
 ;(async () => {
   const app = await electron.launch({
-    executablePath: process.env.OBSCL_PACKAGED || APP + '/node_modules/electron/dist/electron',
-    args: [...(process.env.OBSCL_PACKAGED ? [] : [APP]), '--no-sandbox', '--user-data-dir=' + path.join(root, 'ud')],
+    executablePath: process.env.TURBOCONFIG_PACKAGED || APP + '/node_modules/electron/dist/electron',
+    args: [...(process.env.TURBOCONFIG_PACKAGED ? [] : [APP]), '--no-sandbox', '--user-data-dir=' + path.join(root, 'ud')],
     env: { ...process.env, HOME: home, XDG_CONFIG_HOME: '', XDG_DATA_HOME: '' },
   })
   const page = await app.firstWindow()
@@ -92,9 +92,9 @@ fs.writeFileSync(path.join(cfg, 'user.ini'), '[Basic]\nProfile=Main\nProfileDir=
   await page.screenshot({ path: OUT + '/t1-grid.png', fullPage: true })
   check('preset tiles are the same height', Math.abs(a.height - b.height) < 2)
   // a preset with its own colours really looks different (and the others do not change)
-  await page.evaluate(async () => { const l = await window.obsLoader.repos.list(); await window.obsLoader.presets.setTheme(l.find((r) => r.name === 'Second').path, 'pipboy') })
+  await page.evaluate(async () => { const l = await window.obsLoader.repos.list(); await window.obsLoader.presets.setTheme(l.find((r) => r.name === 'Second').path, 'zune') })
   await page.click('button:has-text("Refresh")')
-  await page.waitForFunction(() => { const s = [...document.querySelectorAll('section[aria-label="Preset Second"]')][0]; return s && s.getAttribute('data-ui') === 'pipboy' && s.style.getPropertyValue('--bg') !== '' })
+  await page.waitForFunction(() => { const s = [...document.querySelectorAll('section[aria-label="Preset Second"]')][0]; return s && s.getAttribute('data-ui') === 'zune' && s.style.getPropertyValue('--bg') !== '' })
   const bg = (n) => page.evaluate((x) => getComputedStyle(document.querySelector(`section[aria-label="Preset ${x}"]`)).backgroundColor, n)
   check('the preset with its own colours has a different background', (await bg('Second')) !== (await bg('Stream')))
   await page.screenshot({ path: OUT + '/t1b-theme.png', fullPage: true })

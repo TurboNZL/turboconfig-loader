@@ -1,7 +1,7 @@
 // End-to-end run of presets through the screens: the app's own folder, the Settings folder choice, what a preset says it
 // needs (OBS version, plugins, scripts, remote control), renaming a preset / scene collection / profile / scene
 // (in the preset AND in OBS), and exporting a preset to a file.
-//   xvfb-run -a node e2e/e2e-presets.cjs     (after `pnpm --filter @obs-config-loader/desktop build`)
+//   xvfb-run -a node e2e/e2e-presets.cjs     (after `pnpm --filter @turboconfig-loader/desktop build`)
 const { _electron: electron } = require('playwright')
 const fs = require('fs'), path = require('path'), os = require('os')
 const APP = path.resolve(__dirname, '..')
@@ -45,8 +45,8 @@ fs.writeFileSync(path.join(cfg, 'plugin_manager/modules.json'), JSON.stringify([
 
 ;(async () => {
   const app = await electron.launch({
-    executablePath: process.env.OBSCL_PACKAGED || APP + '/node_modules/electron/dist/electron',
-    args: [...(process.env.OBSCL_PACKAGED ? [] : [APP]), '--no-sandbox', '--user-data-dir=' + path.join(root, 'ud')],
+    executablePath: process.env.TURBOCONFIG_PACKAGED || APP + '/node_modules/electron/dist/electron',
+    args: [...(process.env.TURBOCONFIG_PACKAGED ? [] : [APP]), '--no-sandbox', '--user-data-dir=' + path.join(root, 'ud')],
     env: { ...process.env, HOME: home, XDG_CONFIG_HOME: '', XDG_DOCUMENTS_DIR: path.join(home, 'Documents') },
   })
   const page = await app.firstWindow()
@@ -421,7 +421,7 @@ fs.writeFileSync(path.join(cfg, 'plugin_manager/modules.json'), JSON.stringify([
   {
     const gitDir = path.join(root, 'MyPresets/Other')
     const { execFileSync } = require('child_process')
-    for (const r of execFileSync('git', ['for-each-ref', '--format=%(refname)', 'refs/obs-config-loader/synced'], { cwd: gitDir, encoding: 'utf8' }).split('\n').filter(Boolean)) execFileSync('git', ['update-ref', '-d', r], { cwd: gitDir })
+    for (const r of execFileSync('git', ['for-each-ref', '--format=%(refname)', 'refs/turboconfig-loader/synced'], { cwd: gitDir, encoding: 'utf8' }).split('\n').filter(Boolean)) execFileSync('git', ['update-ref', '-d', r], { cwd: gitDir })
     // make this OBS differ from the preset, as a different computer's OBS would
     await page.evaluate(async () => { const l = await window.obsLoader.repos.list(); const i = (await window.obsLoader.installs.list())[0]; const o = l.find((r) => r.name === 'Other'); if (o && i) await window.obsLoader.repos.setInstall(o.path, i.id) })
     fs.rmSync(path.join(cfg, 'basic/scenes/Gameplay.json')) // a scene collection the preset has and this OBS does not (saved on another computer)
@@ -466,7 +466,7 @@ fs.writeFileSync(path.join(cfg, 'plugin_manager/modules.json'), JSON.stringify([
     const scenesDir = path.join(gitDir, 'collections'); const f = path.join(scenesDir, fs.readdirSync(scenesDir).find((x) => x.endsWith('.json') && !x.includes('platforms')))
     const j = JSON.parse(fs.readFileSync(f, 'utf8')); j.current_scene = 'READ-DIFFERENTLY'; fs.writeFileSync(f, JSON.stringify(j, null, 4) + '\n')
     g('-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-qam', 'simulated newer reading'); const head = g('rev-parse', 'HEAD')
-    for (const r of g('for-each-ref', '--format=%(refname)', 'refs/obs-config-loader/synced').split('\n').filter(Boolean)) g('update-ref', r, head)
+    for (const r of g('for-each-ref', '--format=%(refname)', 'refs/turboconfig-loader/synced').split('\n').filter(Boolean)) g('update-ref', r, head)
     const mp = path.join(root, 'ud', 'sync-marks.json'); const marks = JSON.parse(fs.readFileSync(mp, 'utf8'))
     for (const k of Object.keys(marks)) if (k.startsWith(path.resolve(gitDir) + '|')) marks[k] = { obsChanged: '2999-01-01T00:00:00.000Z', version: '0.0.1' }
     fs.writeFileSync(mp, JSON.stringify(marks))

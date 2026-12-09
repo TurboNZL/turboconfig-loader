@@ -4,6 +4,8 @@
  * parsing the lines and building the replies. The drawing is done by the app's own screens, so a script never styles anything.
  */
 export const SCRIPT_UI_PREFIX = '@@obscl '
+/** The protocol keeps its published name (scripts in other people's presets speak it); a script may use this one too. */
+export const SCRIPT_UI_PREFIX_NEW = '@@turboconfig '
 
 export type ScriptBlock =
   | { k: 'text'; text: string; style?: 'body' | 'sub' | 'hint'; id?: string }
@@ -37,9 +39,10 @@ export type ToScript =
 
 /** The message on a line of a script's output, or null when the line is ordinary output. A line that is not valid is ordinary output too. */
 export function parseScriptLine(line: string): FromScript | null {
-  if (!line.startsWith(SCRIPT_UI_PREFIX)) return null
+  const prefix = line.startsWith(SCRIPT_UI_PREFIX_NEW) ? SCRIPT_UI_PREFIX_NEW : SCRIPT_UI_PREFIX
+  if (!line.startsWith(prefix)) return null
   try {
-    const m = JSON.parse(line.slice(SCRIPT_UI_PREFIX.length))
+    const m = JSON.parse(line.slice(prefix.length))
     return m && typeof m === 'object' && typeof m.t === 'string' ? (m as FromScript) : null
   } catch { return null }
 }

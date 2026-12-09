@@ -11,10 +11,10 @@ cd "$tmp/repo"
 if [ -n "$(git -C "$here" status --porcelain)" ]; then echo "note: uncommitted changes in $here are NOT part of this check"; fi
 export CI=true
 pnpm install --ignore-scripts
-pnpm --filter @obs-config-loader/core typecheck
-pnpm --filter @obs-config-loader/core test
-pnpm --filter @obs-config-loader/desktop typecheck
-pnpm --filter @obs-config-loader/desktop test
-pnpm --filter @obs-config-loader/desktop build
+pnpm --filter @turboconfig-loader/core typecheck
+pnpm --filter @turboconfig-loader/core test
+pnpm --filter @turboconfig-loader/desktop typecheck
+pnpm --filter @turboconfig-loader/desktop test
+pnpm --filter @turboconfig-loader/desktop build
 # packaging (electron-builder) is checked by CI itself: it needs to download Electron
 echo "ci-local: all green"

@@ -70,9 +70,9 @@ export class GithubError extends Error {
 
 type Fetch = typeof fetch
 
-/** `OBSCL_GITHUB_API` lets tests (and GitHub Enterprise users) point at another API server. */
+/** `TURBOCONFIG_GITHUB_API` (the old name `OBSCL_GITHUB_API` still works) lets tests (and GitHub Enterprise users) point at another API server. */
 export function githubApiBase(): string {
-  return (process.env.OBSCL_GITHUB_API || 'https://api.github.com').replace(/\/+$/, '')
+  return (process.env.TURBOCONFIG_GITHUB_API || process.env.OBSCL_GITHUB_API || 'https://api.github.com').replace(/\/+$/, '')
 }
 
 async function gh<T>(token: string, path: string, init: RequestInit = {}, f: Fetch = fetch): Promise<T> {

@@ -152,11 +152,13 @@ export interface Manifest {
 }
 /** What the picker in an app stores and passes to apply(). */
 export interface Appearance {
-    /** palette id, "auto" (match the device) or "system" (follow light/dark) */
+    /** palette id, "system" (follow light/dark); an old "auto" means the default */
     theme: string;
-    /** style id or "auto" */
+    /** style id ("auto" = the default) */
     ui: string;
-    glass?: 'regular' | 'clear';
+    glass?: 'clear' | 'real';
+    /** Liquid Glass: a strand of glass joins a button to the menu it opens (an approximation of the kit's neck; off by default) */
+    neck?: boolean;
     wallpaper?: boolean;
     wallpaperDarkness?: number;
     wallpaperCustom?: boolean;

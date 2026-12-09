@@ -17,6 +17,7 @@ import {
   localMediaLocations, localMediaPath, safeSegment, type LocalSettings, type SeenAsset,
 } from './local.js'
 import { mergeJson, sameJson, type MergeClash } from './jsonmerge.js'
+import { APP_DIR, OLD_APP_DIR } from './appdir.js'
 import { describeFile, sceneChanges, type ChangeItem } from './changes.js'
 export { sceneChanges, collectionChanges, type ChangeItem } from './changes.js'
 import { extractVariants, parseVariants, serializeVariants, variantsPathFor } from './variants.js'
@@ -386,9 +387,34 @@ export type CaptureResult =
   | { status: 'dirty'; files: string[] }
   | { status: 'error'; message: string }
 
-/** Per-install bookmark: the commit OBS last matched. Local to this clone (refs under refs/obs-config-loader are not pushed). */
+/** Per-install bookmark: the commit OBS last matched. Local to this clone (refs under refs/turboconfig-loader are not pushed). */
 function syncRef(install: ObsInstall): string {
-  return `refs/obs-config-loader/synced/${crypto.createHash('sha1').update(install.id).digest('hex').slice(0, 12)}`
+  return `${REF_ROOT}/synced/${crypto.createHash('sha1').update(install.id).digest('hex').slice(0, 12)}`
+}
+
+/** The app was called OBS Config Loader until 2026-12-09: its bookmarks lived under these names. */
+export const REF_ROOT = 'refs/turboconfig-loader'
+export const OLD_REF_ROOTS = ['refs/obs-config-loader', 'refs/obs-config-loader-backup'] as const
+const adopted = new Set<string>()
+
+/**
+ * Migration (rename 2026-12-09): moves the bookmarks an older version wrote (`refs/obs-config-loader/...`, and the backup branch kept by "change the
+ * name on old saves") to the new names, once per preset per run, so a linked OBS still counts as matching. A new ref that already exists wins.
+ * Delete this once every computer has run the new version.
+ */
+export async function adoptOldRefs(dir: string, git: GitRunner = defaultGit): Promise<void> {
+  if (adopted.has(dir)) return
+  adopted.add(dir)
+  for (const old of OLD_REF_ROOTS) {
+    const out = await git(['for-each-ref', '--format=%(refname) %(objectname)', old + '/'], dir)
+    if (out.code !== 0) continue
+    for (const line of out.stdout.split('\n').filter(Boolean)) {
+      const [ref, sha] = line.split(' ')
+      const next = REF_ROOT + (old.endsWith('-backup') ? '-backup' : '') + ref.slice(old.length)
+      if (!(await revParse(dir, next, git))) await git(['update-ref', next, sha], dir)
+      await git(['update-ref', '-d', ref], dir)
+    }
+  }
 }
 
 async function revParse(dir: string, rev: string, git: GitRunner): Promise<string | null> {
@@ -400,6 +426,7 @@ async function revParse(dir: string, rev: string, git: GitRunner): Promise<strin
 async function baseFor(dir: string, install: ObsInstall, git: GitRunner): Promise<{ head: string | null; base: string | null; unsynced: boolean }> {
   const head = await revParse(dir, 'HEAD', git)
   if (!head) return { head: null, base: null, unsynced: false }
+  await adoptOldRefs(dir, git)
   const marked = await revParse(dir, syncRef(install), git)
   if (marked && (await git(['merge-base', '--is-ancestor', marked, head], dir)).code === 0) return { head, base: marked, unsynced: false }
   // This OBS was never matched to this preset on this computer (the preset came from GitHub, or was linked without applying or saving):
@@ -438,6 +465,7 @@ export function obsLastChanged(configDir: string): string | null {
  */
 export async function pendingForObs(dir: string, install: ObsInstall, git: GitRunner = defaultGit, platform: Host['platform'] = install.platform): Promise<string[] | null> {
   const head = await revParse(dir, 'HEAD', git)
+  await adoptOldRefs(dir, git)
   const marked = await revParse(dir, syncRef(install), git)
   if (!head || !marked) return null
   if (marked === head) return []
@@ -486,7 +514,8 @@ export async function commitPresetFile(dir: string, file: string, message: strin
 async function moveSyncRefs(dir: string, from: string | null, git: GitRunner): Promise<void> {
   const to = await revParse(dir, 'HEAD', git)
   if (!from || !to || from === to) return
-  const refs = (await git(['for-each-ref', '--format=%(refname) %(objectname)', 'refs/obs-config-loader/synced'], dir)).stdout.split('\n').filter(Boolean)
+  await adoptOldRefs(dir, git)
+  const refs = (await git(['for-each-ref', '--format=%(refname) %(objectname)', REF_ROOT + '/synced'], dir)).stdout.split('\n').filter(Boolean)
   for (const line of refs) { const [ref, sha] = line.split(' '); if (sha === from) await git(['update-ref', ref, to], dir) }
 }
 
@@ -739,7 +768,7 @@ export async function captureLive(o0: CaptureOptions): Promise<CaptureResult> {
     }
 
     // Everything else happens in a scratch checkout of the base commit.
-    const wt = fs.mkdtempSync(nodePath.join(os.tmpdir(), 'obscl-live-'))
+    const wt = fs.mkdtempSync(nodePath.join(os.tmpdir(), 'turboconfig-live-'))
     try {
       const add = await git(['worktree', 'add', '--detach', wt, base], o.dir)
       if (add.code !== 0) return { status: 'error', message: `Could not prepare a scratch checkout: ${add.stderr.trim()}` }
@@ -928,7 +957,7 @@ export async function findRenamedAssets(manifest: Manifest, locations: AssetLoca
 }
 
 /**
- * Files a setup brought with it are put in `<OBS settings folder>/obs-config-loader/<setup id>/media/<asset id>/<name>` when it is
+ * Files a setup brought with it are put in `<OBS settings folder>/turboconfig-loader/<setup id>/media/<asset id>/<name>` when it is
  * loaded, and the scenes point there. A preset made from that file has no copy of them (git never holds media), but they are
  * on this computer: find them, so they are not asked for.
  */
@@ -936,8 +965,11 @@ export function locateExtracted(manifest: Manifest, configDirs: string[]): Asset
   const found: AssetLocations = {}
   for (const a of manifest.assets) {
     for (const dir of configDirs) {
-      const p = nodePath.join(dir, 'obs-config-loader', manifest.id, 'media', a.id, a.filename)
-      if (fs.existsSync(p)) { found[a.id] = p; break }
+      for (const app of [APP_DIR, OLD_APP_DIR]) {
+        const p = nodePath.join(dir, app, manifest.id, 'media', a.id, a.filename)
+        if (fs.existsSync(p)) { found[a.id] = p; break }
+      }
+      if (found[a.id]) break
     }
   }
   return found

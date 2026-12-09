@@ -1,4 +1,4 @@
-# Typecheck and test the core on every push to main (other branches are not built; auto-pr opens a PR for them).
+# Typecheck and test on every push to main and on the other platforms (the Build workflow publishes; there are no pull requests).
 name: Check
 on:
   push:
@@ -17,8 +17,8 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: pnpm }
       - run: pnpm install --ignore-scripts
-      - run: pnpm --filter @obs-config-loader/core typecheck
-      - run: pnpm --filter @obs-config-loader/core test
+      - run: pnpm --filter @turboconfig-loader/core typecheck
+      - run: pnpm --filter @turboconfig-loader/core test
 
   desktop:
     runs-on: ubuntu-latest
@@ -28,29 +28,9 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: pnpm }
       - run: pnpm install --ignore-scripts
-      - run: pnpm --filter @obs-config-loader/desktop typecheck
-      - run: pnpm --filter @obs-config-loader/desktop test
-      - run: pnpm --filter @obs-config-loader/desktop build
-
-  # The same packaging the release does (real installers: deb + AppImage, NSIS, dmg + zip), minus publishing, so a packaging
-  # mistake shows up on the pull request and not on release day.
-  package:
-    strategy:
-      fail-fast: false
-      matrix: { os: [ubuntu-latest, windows-latest, macos-latest] }
-    runs-on: ${{ matrix.os }}
-    steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
-        with: { node-version: 22, cache: pnpm }
-      - run: pnpm install --ignore-scripts
-      - run: pnpm --filter @obs-config-loader/desktop build
-      - run: pnpm --filter @obs-config-loader/desktop exec electron-builder --publish never
-        env: { CSC_IDENTITY_AUTO_DISCOVERY: 'false' }
-      - name: What was built
-        shell: bash
-        run: ls -la apps/desktop/dist
+      - run: pnpm --filter @turboconfig-loader/desktop typecheck
+      - run: pnpm --filter @turboconfig-loader/desktop test
+      - run: pnpm --filter @turboconfig-loader/desktop build
 
   # The real app, started under a virtual display and driven through its screens (apps/desktop/e2e): sign in, git, separate OBS,
   # guides, window frame, export and import. Catches what unit tests cannot.
@@ -62,9 +42,9 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: pnpm }
       - run: pnpm install --ignore-scripts
-      - run: pnpm --filter @obs-config-loader/desktop build
+      - run: pnpm --filter @turboconfig-loader/desktop build
       - name: Download the Electron binary (skipped by --ignore-scripts)
         run: node apps/desktop/node_modules/electron/install.js
       - run: sudo apt-get update && sudo apt-get install -y xvfb libgbm1 libasound2t64 || sudo apt-get install -y xvfb libgbm1 libasound2
       - name: End-to-end
-        run: xvfb-run -a pnpm --filter @obs-config-loader/desktop e2e
+        run: xvfb-run -a pnpm --filter @turboconfig-loader/desktop e2e

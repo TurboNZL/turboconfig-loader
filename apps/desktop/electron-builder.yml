@@ -1,5 +1,5 @@
-# Installers for every platform. CI builds and attaches them to each release (.github/workflows/release.yml);
-# installed copies update themselves from those releases (electron/updater.ts, electron-updater).
+# Installers for every platform. CI builds them and attaches them to each release (.github/workflows/build.yml);
+# installed copies update themselves from the feeds on the `updates` release (electron/updater.ts, electron-updater).
 appId: app.turbonzl.obsconfigloader
 productName: TurboConfig Loader
 copyright: Copyright (c) 2026 TurboNZL
@@ -12,11 +12,11 @@ files:
 asar: true
 # lowercase names, os-arch, like every TurboNZL app: turboconfig-loader-2026.11.0-linux-x64.deb
 artifactName: turboconfig-loader-${version}-${os}-${arch}.${ext}
+# The update feeds (latest*.yml) and blockmaps live on a rolling prerelease called `updates`, not on the numbered releases
+# (.github/workflows/build.yml uploads them there; electron/updater.ts reads them and redirects blockmap requests).
 publish:
-  provider: github
-  owner: TurboNZL
-  repo: obs-config-loader
-  releaseType: release
+  - provider: generic
+    url: https://github.com/TurboNZL/turboconfig-loader/releases/download/updates
 linux:
   target: [deb, AppImage]
   category: Utility

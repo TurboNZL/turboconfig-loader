@@ -35,7 +35,7 @@ global/obs-websocket.json     OBS's remote-control (WebSocket) settings; the pas
   "description": "optional",
   "revision": 7,                          // optional, bumped by the tool on export
   "exportedAt": "2026-10-29T08:00:00Z",
-  "generator": { "name": "obs-config-loader", "version": "2026.10.1" },
+  "generator": { "name": "turboconfig-loader", "version": "2026.10.1" },
   "source": { "platform": "linux", "obsVersion": "31.0.0" },
   "obsMinVersion": "28.0.0",
   "repository": { "url": "https://github.com/me/my-setup.git" },   // only in files: where the preset is kept online (never a password)
@@ -354,7 +354,7 @@ my-setup/
   pull asks for the files that are missing or whose hash changed.
 - The tool keeps the user's chosen locations in its own local store, not in the repository.
 - **Local edits are preserved.** The tool never writes OBS's live state over the repository. Each clone keeps a local
-  bookmark (a git ref under `refs/obs-config-loader/synced/`, never pushed) for the commit OBS last matched. Saving
+  bookmark (a git ref under `refs/turboconfig-loader/synced/`, never pushed) for the commit OBS last matched. Saving
   live edits commits them on top of **that** commit in a scratch checkout and then merges the result into the
   repository's current head (a fast-forward when nothing else changed). So a change made in the repository in between
   (by hand, pulled from another machine, or by an AI) and a change made in OBS both survive. A true conflict aborts

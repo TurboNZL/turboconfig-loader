@@ -13,8 +13,9 @@ import {
   readLocalKeys, readLocalSettings, writeLocalKeys, writeLocalSettings, cloudSkippedPaths, writeExclude, LOCAL_DIR, EXTRAS_EXT, type LocalSettings,
   listPlatformSources, DEFAULT_PLATFORM_MAP, withIdentity, listAuthors, rewriteAuthor, discardNameChangeBackup, putFile, getFile, testStorage, objectKey, validateTarget, regionFromEndpoint, sha256OfFile, localMediaPath,
   type GitIdentity, type StorageTarget, type StorageKeys, encodePairCode, decodePairCode,
-} from '@obs-config-loader/core'
+} from '@turboconfig-loader/core'
 import { Updates } from './updater'
+import { adoptOldUserData, pickPresetsRoot } from './migrate'
 import type { BundleSummary, ExportRequest, ExportResult, GithubState, ImportRequest, InstallInfo, Locations, PresetOverview, RepoInfo } from './api'
 
 const host = realHost()
@@ -337,7 +338,7 @@ async function gitOwnIdentity(cwd: string): Promise<GitIdentity | null> {
   const ask = (key: string) => new Promise<string>((res) => execFile('git', ['config', '--get', key], { cwd, timeout: 5000 }, (_e, out) => res(String(out ?? '').trim())))
   try { const [name, email] = await Promise.all([ask('user.name'), ask('user.email')]); return name && email ? { name, email } : null } catch { return null }
 }
-const noGit = () => !!process.env.OBSCL_FAKE_NO_GIT // lets tests show the "install git" screen
+const noGit = () => !!(process.env.TURBOCONFIG_FAKE_NO_GIT || process.env.OBSCL_FAKE_NO_GIT) // lets tests show the "install git" screen
 let gitSeen = 0
 /** Starting git is slow on some systems; once it has been found, it is not asked again for a minute. */
 const hasGit = async () => {
@@ -356,9 +357,12 @@ const errText = (e: unknown) => redact((e as Error).message, loadGithubToken())
  * Linux ~/.local/share/turboconfig-loader/presets, Windows %LOCALAPPDATA%\TurboConfig Loader\Presets, macOS ~/Library/Application Support/TurboConfig Loader/Presets.
  */
 function defaultPresetsRoot(): string {
-  if (process.platform === 'linux') return path.join(process.env.XDG_DATA_HOME || path.join(app.getPath('home'), '.local', 'share'), 'turboconfig-loader', 'presets')
-  if (process.platform === 'win32') return path.join(process.env.LOCALAPPDATA || app.getPath('appData'), 'TurboConfig Loader', 'Presets')
-  return path.join(app.getPath('appData'), 'TurboConfig Loader', 'Presets')
+  if (process.platform === 'linux') {
+    const data = process.env.XDG_DATA_HOME || path.join(app.getPath('home'), '.local', 'share')
+    return pickPresetsRoot(path.join(data, 'turboconfig-loader', 'presets'), [path.join(data, 'obs-config-loader', 'presets')])
+  }
+  const base = process.platform === 'win32' ? (process.env.LOCALAPPDATA || app.getPath('appData')) : app.getPath('appData')
+  return pickPresetsRoot(path.join(base, 'TurboConfig Loader', 'Presets'), [path.join(base, 'OBS Config Loader', 'Presets')])
 }
 const presetsRoot = () => loadSettings().presetsRoot || defaultPresetsRoot()
 
@@ -1149,7 +1153,7 @@ function registerIpc() {
       let { program, args } = step.command
       if (host.platform === 'win32' && /\.(bat|cmd)$/i.test(program)) { args = ['/d', '/c', program, ...args]; program = 'cmd.exe' }
       const id = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
-      const child = spawn(program, args, { cwd: step.command.cwd, env: { ...process.env, OBSCL_UI: '1', PYTHONIOENCODING: 'utf-8', PYTHONUNBUFFERED: '1' }, stdio: ['pipe', 'pipe', 'pipe'], windowsHide: true })
+      const child = spawn(program, args, { cwd: step.command.cwd, env: { ...process.env, TURBOCONFIG_UI: '1', OBSCL_UI: '1' /* the name scripts written before the rename look for */, PYTHONIOENCODING: 'utf-8', PYTHONUNBUFFERED: '1' }, stdio: ['pipe', 'pipe', 'pipe'], windowsHide: true })
       const sender = e.sender
       scriptSessions.set(id, { child, sender })
       const send = (msg: unknown) => { if (!sender.isDestroyed()) sender.send('script:event', { id, msg }) }
@@ -1796,7 +1800,7 @@ function registerIpc() {
       const remote = await getRemoteUrl(p, gitRunner())
       let found = entry.github ? { owner: entry.github.split('/')[0], repo: entry.github.split('/')[1] } : remote ? parseGithubUrl(remote) : null
       // a stand-in server (tests) hands out folder paths as addresses: the repository is that folder's name, under the signed-in account
-      if (!found && remote && process.env.OBSCL_GITHUB_API && githubLogin) found = { owner: githubLogin, repo: path.basename(remote).replace(/\.git$/, '') }
+      if (!found && remote && (process.env.TURBOCONFIG_GITHUB_API || process.env.OBSCL_GITHUB_API) && githubLogin) found = { owner: githubLogin, repo: path.basename(remote).replace(/\.git$/, '') }
       if (!found) return { ok: false, error: 'This preset is not on GitHub under an address the app can rename.' }
       const repo = await githubRenameRepo(t, found.owner, found.repo, name)
       const set = await setRemote(p, repo.cloneUrl, gitRunner())
@@ -2028,6 +2032,10 @@ function createWindow() {
   win.webContents.on('will-navigate', (e, url) => { if (!url.startsWith('file://')) e.preventDefault() })
   void win.loadFile(path.join(__dirname, '../renderer/index.html'))
 }
+
+// Rename migration (2026-12-09): settings live under the app's own name now, and the old folders' files are carried over once.
+if (!process.argv.some((a) => a.startsWith('--user-data-dir'))) app.setPath('userData', path.join(app.getPath('appData'), 'turboconfig-loader'))
+try { adoptOldUserData(app.getPath('appData'), app.getPath('userData')) } catch { /* start as new */ }
 
 if (!app.requestSingleInstanceLock()) app.quit()
 else {

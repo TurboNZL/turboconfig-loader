@@ -1,4 +1,4 @@
-import type { ChangeDetail, OnlineComparison, ImportReport, ObsInstall, Manifest, ConflictMode, PluginFinding, RepoStatus, LogEntry, PullResult, PushResult, AssetNeed, GithubRepo, GitInstallHelp, InstanceSupport } from '@obs-config-loader/core'
+import type { ChangeDetail, OnlineComparison, ImportReport, ObsInstall, Manifest, ConflictMode, PluginFinding, RepoStatus, LogEntry, PullResult, PushResult, AssetNeed, GithubRepo, GitInstallHelp, InstanceSupport } from '@turboconfig-loader/core'
 
 /** What the renderer may ask of the main process. One place, so both sides agree. */
 export interface InstallInfo extends ObsInstall {
@@ -188,7 +188,7 @@ export interface StorageState { target: StorageTargetInfo | null; hasKeys: boole
 
 export interface Locations { assets: Record<string, string>; variables: Record<string, string> }
 
-export type { ChangeItem } from '@obs-config-loader/core'
+export type { ChangeItem } from '@turboconfig-loader/core'
 export type { ChangeDetail, OnlineComparison, ImportReport, ConflictMode, PluginFinding, RepoStatus, LogEntry, PullResult, PushResult, AssetNeed, GithubRepo, GitInstallHelp }
 
 export interface IssueClash { id: string; where: string; ours: string; theirs: string; deleted?: string }

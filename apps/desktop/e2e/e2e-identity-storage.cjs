@@ -1,7 +1,7 @@
 // End-to-end through the screens: who saves are by (from the GitHub sign-in, an app-wide name, a preset's own name, and changing
 // every earlier save), the preset's settings travelling inside it, a single source's translation, and big-file storage
 // (an S3-style stand-in on this computer). The computer's own git settings say "Windows Person" and must never be used or changed.
-//   xvfb-run -a node e2e/e2e-identity-storage.cjs     (after `pnpm --filter @obs-config-loader/desktop build`)
+//   xvfb-run -a node e2e/e2e-identity-storage.cjs     (after `pnpm --filter @turboconfig-loader/desktop build`)
 const { _electron: electron } = require('playwright')
 const fs = require('fs'), path = require('path'), os = require('os'), http = require('http'), crypto = require('crypto')
 const { execFileSync } = require('child_process')
@@ -63,9 +63,9 @@ const s3 = http.createServer((req, res) => {
 ;(async () => {
   await new Promise((r) => api.listen(0, '127.0.0.1', r)); await new Promise((r) => s3.listen(0, '127.0.0.1', r))
   const app = await electron.launch({
-    executablePath: process.env.OBSCL_PACKAGED || APP + '/node_modules/electron/dist/electron',
-    args: [...(process.env.OBSCL_PACKAGED ? [] : [APP]), '--no-sandbox', '--user-data-dir=' + path.join(root, 'ud')],
-    env: { ...process.env, HOME: home, GIT_CONFIG_GLOBAL: path.join(home, '.gitconfig'), XDG_CONFIG_HOME: '', XDG_DOCUMENTS_DIR: path.join(home, 'Documents'), OBSCL_GITHUB_API: `http://127.0.0.1:${api.address().port}` },
+    executablePath: process.env.TURBOCONFIG_PACKAGED || APP + '/node_modules/electron/dist/electron',
+    args: [...(process.env.TURBOCONFIG_PACKAGED ? [] : [APP]), '--no-sandbox', '--user-data-dir=' + path.join(root, 'ud')],
+    env: { ...process.env, HOME: home, GIT_CONFIG_GLOBAL: path.join(home, '.gitconfig'), XDG_CONFIG_HOME: '', XDG_DOCUMENTS_DIR: path.join(home, 'Documents'), TURBOCONFIG_GITHUB_API: `http://127.0.0.1:${api.address().port}` },
   })
   const page = await app.firstWindow()
 

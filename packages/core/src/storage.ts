@@ -176,7 +176,7 @@ export async function testStorage(t: StorageTarget, keys: StorageKeys): Promise<
     if (bad) return { ok: false, message: bad }
     const head = await request(t, keys, { method: 'HEAD' })
     if (head.status !== 200) throw problem(head, 'Finding the bucket')
-    const tmp = nodePath.join(os.tmpdir(), `obscl-test-${crypto.randomBytes(4).toString('hex')}`)
+    const tmp = nodePath.join(os.tmpdir(), `turboconfig-test-${crypto.randomBytes(4).toString('hex')}`)
     fs.writeFileSync(tmp, 'TurboConfig Loader storage test')
     try {
       const h = sha256Hex('TurboConfig Loader storage test')

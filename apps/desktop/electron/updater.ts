@@ -2,18 +2,19 @@ import { autoUpdater } from 'electron-updater';
 import { execFileSync, spawn } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { app } from 'electron';
+import { app, session } from 'electron';
 import { debInstallScript, describePkexec, hasNoNewPrivs, NO_NEW_PRIVS_MESSAGE, outsideTree, installedMatches, manualInstallCommand, TERMINALS, terminalInstallScript } from './debInstall.ts';
 import { describeError } from './updateErrors.ts';
+import { blockmapRedirect } from './blockmapUrl.ts';
 
 export type { UpdateState } from './updateErrors.ts';
 import type { UpdateState } from './updateErrors.ts';
 
 /**
- * Self-update from the project's GitHub releases (electron-updater): checks shortly after start and every 6 hours, downloads in the
+ * Self-update from the update feeds on the project's rolling `updates` release (electron-updater, generic provider; .github/workflows/build.yml): checks shortly after start and every 6 hours, downloads in the
  * background and installs when the app is closed or when the user presses "Restart to update". Does nothing in development runs.
  */
-export const REPO = { owner: 'TurboNZL', repo: 'obs-config-loader' };
+export const REPO = { owner: 'TurboNZL', repo: 'turboconfig-loader' };
 /** The dpkg package name: electron-builder.yml `deb.packageName`. Used to confirm a .deb update really installed. */
 export const DEB_PACKAGE = 'turboconfig-loader';
 
@@ -24,11 +25,11 @@ export class Updates {
   private installing = false;
   constructor(private readonly packaged: boolean, private readonly onState: (s: UpdateState) => void, private readonly channel?: string) {}
 
-  /** A GitHub token with read access to the repository's contents: needed only while the repository is private. Empty clears it. */
+  /** The feeds are small files on the rolling `updates` release; the repository is public, so a token is only for a private fork. Empty clears it. */
   setToken(token: string) {
     const t = token.trim();
-    if (t) autoUpdater.setFeedURL({ provider: 'github', ...REPO, private: true, token: t });
-    else autoUpdater.setFeedURL({ provider: 'github', ...REPO });
+    const url = `https://github.com/${REPO.owner}/${REPO.repo}/releases/download/updates`;
+    autoUpdater.setFeedURL({ provider: 'generic', url, ...(t ? { requestHeaders: { Authorization: `Bearer ${t}` } } : {}), ...(this.channel ? { channel: this.channel } : {}) });
   }
 
   private set(s: UpdateState) { this.state = s; this.onState(s); }
@@ -36,8 +37,9 @@ export class Updates {
   start() {
     if (this.started) return; this.started = true;
     if (!this.packaged) { this.set({ status: 'disabled', message: 'Updates work in the installed app, not in a development run.' }); return; }
-    // the project's releases are often marked pre-release, which the default "latest stable" lookup ignores
-    autoUpdater.allowPrerelease = true;
+    this.setToken('');
+    // blockmaps live on the `updates` release, not beside the installers (a missing one only means a full download)
+    try { session.defaultSession.webRequest.onBeforeRequest({ urls: ['https://github.com/*/releases/download/*/*.blockmap'] }, (d, cb) => { const to = blockmapRedirect(d.url, REPO.owner, REPO.repo); cb(to ? { redirectURL: to } : {}); }); } catch { /* no session: full downloads */ }
     if (this.channel) autoUpdater.channel = this.channel; // the server edition has its own update feed (server.yml), apart from the desktop app's latest.yml
     autoUpdater.autoDownload = true;
     // a .deb install needs root, which electron-updater asks for with a blocking pkexec call (it freezes the app and fails

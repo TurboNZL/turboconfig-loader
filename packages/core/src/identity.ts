@@ -1,4 +1,4 @@
-import { defaultGit, type GitIdentity, type GitRunner } from './repo.js'
+import { adoptOldRefs, defaultGit, REF_ROOT, type GitIdentity, type GitRunner } from './repo.js'
 
 /** Everyone who signed a save in this preset, and how many saves each has. */
 export async function listAuthors(dir: string, git: GitRunner = defaultGit): Promise<(GitIdentity & { saves: number })[]> {
@@ -14,7 +14,7 @@ export async function listAuthors(dir: string, git: GitRunner = defaultGit): Pro
   return [...counts.values()].sort((a, b) => b.saves - a.saves)
 }
 
-const BACKUP_REF = 'refs/obs-config-loader-backup/before-name-change'
+const BACKUP_REF = REF_ROOT + '-backup/before-name-change'
 
 export type RewriteResult = { ok: true; rewritten: number; changed: boolean } | { ok: false; message: string }
 
@@ -29,7 +29,8 @@ export async function rewriteAuthor(dir: string, who: GitIdentity, git: GitRunne
   if (!name || !email) return { ok: false, message: 'Give both a name and an email address.' }
   if (/[<>\n]/.test(name) || /[<>\s]/.test(email)) return { ok: false, message: 'The name or address has characters that are not allowed.' }
 
-  const refList = await git(['for-each-ref', '--format=%(refname) %(objecttype) %(objectname) %(*objectname)', 'refs/heads', 'refs/tags', 'refs/obs-config-loader/'], dir)
+  await adoptOldRefs(dir, git)
+  const refList = await git(['for-each-ref', '--format=%(refname) %(objecttype) %(objectname) %(*objectname)', 'refs/heads', 'refs/tags', REF_ROOT + '/'], dir)
   if (refList.code !== 0) return { ok: false, message: refList.stderr.trim() || 'git could not list the saves.' }
   const refs = refList.stdout.split('\n').filter(Boolean).map((l) => {
     const [ref, type, obj, peeled] = l.split(' ')

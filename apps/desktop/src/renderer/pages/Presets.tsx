@@ -11,17 +11,17 @@ import type { Msg } from '../components/PresetDetails'
 export type PresetsGo = (t: 'settings' | 'import') => void
 
 export function PresetsPage({ installs, applyRepo, go, startWith, refreshInstalls }: { installs: InstallInfo[] | null; applyRepo: (dir: string, installId?: string) => void; go: PresetsGo; startWith?: string; refreshInstalls: () => Promise<void> }) {
-  const [repos, setRepos] = useState<RepoInfo[] | null>(() => { try { const c = localStorage.getItem('obscl.cache.repos'); return c ? (JSON.parse(c) as RepoInfo[]) : null } catch { return null } })
+  const [repos, setRepos] = useState<RepoInfo[] | null>(() => { try { const c = localStorage.getItem('turboconfig.cache.repos'); return c ? (JSON.parse(c) as RepoInfo[]) : null } catch { return null } })
   const [git, setGit] = useState<GitState | null>(null)
   const [gh, setGh] = useState<GithubState>({ connected: false })
   const [notice, setNotice] = useState<Msg | null>(null)
-  const [skipped, setSkipped] = useState(() => { try { return localStorage.getItem('obscl.onboardingSkipped') === '1' } catch { return false } })
+  const [skipped, setSkipped] = useState(() => { try { return localStorage.getItem('turboconfig.onboardingSkipped') === '1' } catch { return false } })
   const [adding, setAdding] = useState<'new' | 'get' | null>(startWith ? 'new' : null)
   const [wide, setWide] = useState<Record<string, boolean>>({})
   const [importing, setImporting] = useState(false)
 
   // OBS's own list of layouts and settings can change when a preset is renamed or loaded, so it is read again too
-  const refresh = async () => { await window.obsLoader.repos.list().then((l) => { setRepos(l); try { localStorage.setItem('obscl.cache.repos', JSON.stringify(l)) } catch { /* only a speed-up */ } }); await refreshInstalls() }
+  const refresh = async () => { await window.obsLoader.repos.list().then((l) => { setRepos(l); try { localStorage.setItem('turboconfig.cache.repos', JSON.stringify(l)) } catch { /* only a speed-up */ } }); await refreshInstalls() }
   /** Replace one preset's entry in place: asking GitHub about a preset must not make every other one reload. */
   const patch = (r: RepoInfo) => setRepos((cur) => (cur ? cur.map((x) => (x.path === r.path ? r : x)) : cur))
   const refreshGit = () => window.obsLoader.git.state().then(setGit)
@@ -63,7 +63,7 @@ export function PresetsPage({ installs, applyRepo, go, startWith, refreshInstall
       {adding === 'new' && git?.available && <SaveSetup installs={installs ?? []} start={startWith} gh={gh} go={go} onDone={done} onCancel={() => setAdding(null)} />}
       {adding === 'get' && git?.available && <GetPreset gh={gh} count={repos?.length ?? 0} go={go} onDone={done} onCancel={() => setAdding(null)} />}
 
-      {repos?.length === 0 && !adding && !skipped && <Onboarding gitOk={!!git?.available} ghConnected={gh.connected} onFile={importFile} onObs={() => setAdding('new')} onGithub={() => setAdding('get')} onSettings={() => go('settings')} onSkip={() => { setSkipped(true); try { localStorage.setItem('obscl.onboardingSkipped', '1') } catch { /* not kept */ } }} />}
+      {repos?.length === 0 && !adding && !skipped && <Onboarding gitOk={!!git?.available} ghConnected={gh.connected} onFile={importFile} onObs={() => setAdding('new')} onGithub={() => setAdding('get')} onSettings={() => go('settings')} onSkip={() => { setSkipped(true); try { localStorage.setItem('turboconfig.onboardingSkipped', '1') } catch { /* not kept */ } }} />}
       {repos?.length === 0 && !adding && skipped && <Message tone="warn">You have no presets yet. Press “Make a preset from my OBS” to make your first one, or “Import a file…” if someone sent you one.</Message>}
       <div className="grid gap-4 grid-cols-1 min-[820px]:grid-cols-2 min-[1500px]:grid-cols-3 auto-rows-[15.5rem]">
         {repos?.map((r) => (
@@ -293,7 +293,7 @@ function GetPreset({ gh, count, go, onDone, onCancel }: { gh: GithubState; count
 /** First run: three ways to get a first preset. The skip cross is small on purpose; skipping leaves the plain message instead. */
 function Onboarding({ gitOk, ghConnected, onFile, onObs, onGithub, onSettings, onSkip }: { gitOk: boolean; ghConnected: boolean; onFile: () => void; onObs: () => void; onGithub: () => void; onSettings: () => void; onSkip: () => void }) {
   const way = (icon: Parameters<typeof Icon>[0]['name'], title: string, text: string, go: () => void, disabled?: boolean) => (
-    <button type="button" className="btn p-4 text-left !flex !flex-col !items-start gap-1 whitespace-normal h-auto" disabled={disabled} onClick={go}>
+    <button type="button" className="card border border-line p-4 text-left flex flex-col items-start gap-1 cursor-pointer hover:border-accent disabled:opacity-50 disabled:cursor-not-allowed" disabled={disabled} onClick={go}>
       <span className="font-semibold flex items-center gap-2"><Icon name={icon} size={16} /> {title}</span>
       <span className="text-sm text-muted">{text}</span>
     </button>

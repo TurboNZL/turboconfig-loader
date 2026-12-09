@@ -1,5 +1,5 @@
 // The in-app guides and the optional theme-drawn window frame, through the screens.
-//   xvfb-run -a node e2e/e2e-ui.cjs   (after `pnpm --filter @obs-config-loader/desktop build`)
+//   xvfb-run -a node e2e/e2e-ui.cjs   (after `pnpm --filter @turboconfig-loader/desktop build`)
 const { _electron: electron } = require('playwright')
 const fs = require('fs'), path = require('path'), os = require('os')
 const APP = path.resolve(__dirname, '..')
@@ -11,8 +11,8 @@ const root = fs.mkdtempSync(path.join(os.tmpdir(), 'e2e-ui-'))
 const home = path.join(root, 'home'); fs.mkdirSync(home)
 const ud = path.join(root, 'ud')
 const launch = () => electron.launch({
-  executablePath: process.env.OBSCL_PACKAGED || APP + '/node_modules/electron/dist/electron',
-  args: [...(process.env.OBSCL_PACKAGED ? [] : [APP]), '--no-sandbox', '--user-data-dir=' + ud],
+  executablePath: process.env.TURBOCONFIG_PACKAGED || APP + '/node_modules/electron/dist/electron',
+  args: [...(process.env.TURBOCONFIG_PACKAGED ? [] : [APP]), '--no-sandbox', '--user-data-dir=' + ud],
   env: { ...process.env, HOME: home, XDG_CONFIG_HOME: '' },
 })
 

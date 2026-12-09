@@ -183,7 +183,7 @@ describe('import', () => {
     expect(win.id).toBe('window_capture')
     expect(win.settings).toEqual({})
     const overlay = col.sources.find((s: any) => s.name === 'Overlay')
-    expect(overlay.settings.file).toMatch(/^C:\\Users\\streamer\\AppData\\Roaming\\obs-studio\\obs-config-loader\\.+\\media\\overlay\\overlay\.png$/)
+    expect(overlay.settings.file).toMatch(/^C:\\Users\\streamer\\AppData\\Roaming\\obs-studio\\turboconfig-loader\\.+\\media\\overlay\\overlay\.png$/)
     const pw = col.sources.find((s: any) => s.name === 'Game audio')
     expect(pw.id).toBe('wasapi_process_output_capture') // PipeWire application audio becomes Windows application audio capture
     expect(plan.report.substitutions).toEqual([

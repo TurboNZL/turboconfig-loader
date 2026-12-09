@@ -2,6 +2,9 @@ import './index.css'
 import { start, enhanceSelects } from 'turbothemes'
 import { createRoot } from 'react-dom/client'
 import { App } from './App'
+import { adoptOldPageSettings } from './lib/legacy'
+
+adoptOldPageSettings()
 
 // Start the theme engine before the first paint so a saved look never flashes the default one.
 // Fonts stay on the system stack: the app must work offline.

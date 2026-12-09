@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Card, Message, Page } from '../ui'
+import { AppearancePicker } from '../components/AppearancePicker'
 
 function FrameCard() {
   const [custom, setCustom] = useState(false)
@@ -23,11 +24,8 @@ function FrameCard() {
 
 export function AppearancePage() {
   return (
-    <Page title="Appearance" intro="Pick a colour theme and window style. New looks arrive on their own; they never need an app update.">
-      <Card>
-        {/* the stock picker from the theme engine; registered by start({ picker: true }) */}
-        <turbo-themes-picker></turbo-themes-picker>
-      </Card>
+    <Page wide title="Appearance" intro="Pick a colour theme and window style. New looks arrive on their own; they never need an app update.">
+      <AppearancePicker />
       <FrameCard />
     </Page>
   )

@@ -1,4 +1,5 @@
 export * from './types.js'
+export * from './appdir.js'
 export * from './detect.js'
 export * from './bundleIO.js'
 export * from './export.js'

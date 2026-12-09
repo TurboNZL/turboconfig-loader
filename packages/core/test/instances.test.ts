@@ -20,16 +20,16 @@ describe('instance folders', () => {
   it('a system-package instance lives under the app\'s data folder with its own config and data homes', () => {
     const r = instancePaths(native, linuxBoth, 'Light & fast')
     expect(r).toEqual({ ok: true, paths: {
-      configHome: '/home/u/.local/share/obs-config-loader/instances/light-fast/config',
-      dataHome: '/home/u/.local/share/obs-config-loader/instances/light-fast/data',
-      configDir: '/home/u/.local/share/obs-config-loader/instances/light-fast/config/obs-studio',
-      pluginsDir: '/home/u/.local/share/obs-config-loader/instances/light-fast/config/obs-studio/plugins',
+      configHome: '/home/u/.local/share/turboconfig-loader/instances/light-fast/config',
+      dataHome: '/home/u/.local/share/turboconfig-loader/instances/light-fast/data',
+      configDir: '/home/u/.local/share/turboconfig-loader/instances/light-fast/config/obs-studio',
+      pluginsDir: '/home/u/.local/share/turboconfig-loader/instances/light-fast/config/obs-studio/plugins',
     } })
   })
   it('honours XDG_DATA_HOME', () => {
     const h = fake('linux', '/home/u', { '/usr/bin/obs': null }, { XDG_DATA_HOME: '/data' })
     const r = instancePaths(detectInstalls(h)[0], h, 'x')
-    expect(r.ok && r.paths.configHome).toBe('/data/obs-config-loader/instances/x/config')
+    expect(r.ok && r.paths.configHome).toBe('/data/turboconfig-loader/instances/x/config')
   })
   it('a Flatpak instance stays inside the folders the sandbox really shares', () => {
     const r = instancePaths(flatpak, linuxBoth, 'Heavy')
@@ -61,7 +61,7 @@ describe('starting an instance', () => {
     const i = buildInstance(native, linuxBoth, 'Light', p.paths)
     expect(i).toMatchObject({ kind: 'instance', custom: true, configDir: p.paths.configDir, pluginDirs: [p.paths.pluginsDir, `${p.paths.dataHome}/obs-studio/plugins`], instance: { name: 'Light', of: native.id, baseKind: 'linux-native' } })
     expect(i.launch).toEqual({ command: '/usr/bin/obs', args: ['--multi'], env: { XDG_CONFIG_HOME: p.paths.configHome, XDG_DATA_HOME: p.paths.dataHome } })
-    expect(describeLaunch(i)).toBe('XDG_CONFIG_HOME="/home/u/.local/share/obs-config-loader/instances/light/config" XDG_DATA_HOME="/home/u/.local/share/obs-config-loader/instances/light/data" /usr/bin/obs --multi')
+    expect(describeLaunch(i)).toBe('XDG_CONFIG_HOME="/home/u/.local/share/turboconfig-loader/instances/light/config" XDG_DATA_HOME="/home/u/.local/share/turboconfig-loader/instances/light/data" /usr/bin/obs --multi')
   })
   it('flatpak: the variables go through flatpak\'s own --env, before the app id', () => {
     const p = instancePaths(flatpak, linuxBoth, 'Heavy'); if (!p.ok) throw new Error()

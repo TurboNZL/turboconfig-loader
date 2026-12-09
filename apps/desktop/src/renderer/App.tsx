@@ -25,21 +25,21 @@ const ls = {
 /** Which tab the app opens on: the one the person chose in Settings, or the one they were on last time. */
 function startTab(): Tab {
   const ids = TABS.map((t) => t[0]) as string[]
-  const want = ls.get('obscl.startTab') ?? 'installs'
-  const pick = want === 'last' ? ls.get('obscl.lastTab') : want
+  const want = ls.get('turboconfig.startTab') ?? 'installs'
+  const pick = want === 'last' ? ls.get('turboconfig.lastTab') : want
   return pick && ids.includes(pick) ? (pick as Tab) : 'installs'
 }
 
 export function App() {
   const [tab, setTab] = useState<Tab>(startTab)
-  useEffect(() => { if (tab !== 'import') ls.set('obscl.lastTab', tab) }, [tab])
+  useEffect(() => { if (tab !== 'import') ls.set('turboconfig.lastTab', tab) }, [tab])
   // the last answer is shown at once while the real one is worked out (a cold start otherwise shows an empty page for seconds)
-  const [installs, setInstalls] = useState<InstallInfo[] | null>(() => { try { const c = localStorage.getItem('obscl.cache.installs'); return c ? (JSON.parse(c) as InstallInfo[]).map((i) => ({ ...i, running: false })) : null } catch { return null } })
+  const [installs, setInstalls] = useState<InstallInfo[] | null>(() => { try { const c = localStorage.getItem('turboconfig.cache.installs'); return c ? (JSON.parse(c) as InstallInfo[]).map((i) => ({ ...i, running: false })) : null } catch { return null } })
   // presets with something that needs an answer: a number next to Presets, and a warning above the OBS that follows them
   const [issues, setIssues] = useState(0)
   // presets that need a look: a clash to answer, or saves not on GitHub yet (or GitHub has newer ones)
   const loadIssues = () => Promise.all([window.obsLoader.conflicts.list(), window.obsLoader.repos.list()]).then(([m, repos]) => setIssues(repos.filter((r) => (m[r.path] ?? 0) > 0 || (r.online && (r.status.ahead > 0 || r.status.behind > 0))).length)).catch(() => setIssues(0))
-  useEffect(() => { void loadIssues(); window.addEventListener('obscl:issues', loadIssues); return () => window.removeEventListener('obscl:issues', loadIssues) }, [])
+  useEffect(() => { void loadIssues(); window.addEventListener('turboconfig:issues', loadIssues); return () => window.removeEventListener('turboconfig:issues', loadIssues) }, [])
   const [preselect, setPreselect] = useState<string | undefined>()
   const [openPath, setOpenPath] = useState<string | undefined>()
 
@@ -53,7 +53,7 @@ export function App() {
     const key = r.id
     setScripts((l) => [...l, { key, id: r.id, kind, preset, screen: null, say: '', lines: [] }])
     setScriptTab(key)
-    window.dispatchEvent(new Event('obscl:script-opened')) // a manager popup underneath would cover the tab bar
+    window.dispatchEvent(new Event('turboconfig:script-opened')) // a manager popup underneath would cover the tab bar
     return null
   }
   const closeScript = (key: string) => {
@@ -62,7 +62,7 @@ export function App() {
     setScripts((l) => l.filter((x) => x.key !== key))
     setScriptTab((cur) => (cur === key ? null : cur))
   }
-  const refresh = () => window.obsLoader.installs.list().then((l) => { setInstalls(l); try { localStorage.setItem('obscl.cache.installs', JSON.stringify(l)) } catch { /* only a speed-up */ } })
+  const refresh = () => window.obsLoader.installs.list().then((l) => { setInstalls(l); try { localStorage.setItem('turboconfig.cache.installs', JSON.stringify(l)) } catch { /* only a speed-up */ } })
   useEffect(() => { void refresh() }, [])
 
   const go = (t: Tab, installId?: string) => { setPreselect(installId); setOpenPath(undefined); setTab(t); void refresh(); void loadIssues() }

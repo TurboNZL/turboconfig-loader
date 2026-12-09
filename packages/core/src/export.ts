@@ -520,7 +520,7 @@ export function exportBundle(opts: ExportOptions): Bundle {
     ...(opts.description ? { description: opts.description } : {}),
     ...(opts.revision ? { revision: opts.revision } : {}),
     exportedAt: (opts.now ?? new Date()).toISOString(),
-    generator: { name: 'obs-config-loader', version: opts.appVersion ?? '0.1.0' },
+    generator: { name: 'turboconfig-loader', version: opts.appVersion ?? '0.1.0' },
     source: { platform: host.platform },
     collections,
     profiles,

@@ -1,7 +1,7 @@
 // End-to-end run of the git workflow driven ONLY through the app's screens (no git on the command line except to play
-// "someone else" editing the repository). GitHub is replaced by a tiny local stand-in for its REST API (OBSCL_GITHUB_API),
+// "someone else" editing the repository). GitHub is replaced by a tiny local stand-in for its REST API (TURBOCONFIG_GITHUB_API),
 // whose "clone address" is a bare repository on disk.
-//   xvfb-run -a node e2e/e2e-git.cjs     (after `pnpm --filter @obs-config-loader/desktop build`)
+//   xvfb-run -a node e2e/e2e-git.cjs     (after `pnpm --filter @turboconfig-loader/desktop build`)
 const { _electron: electron } = require('playwright')
 const fs = require('fs'), path = require('path'), os = require('os'), http = require('http')
 const { execFileSync } = require('child_process')
@@ -63,9 +63,9 @@ const server = http.createServer((req, res) => {
 
 const launch = async (extraEnv = {}) => {
   const app = await electron.launch({
-    executablePath: process.env.OBSCL_PACKAGED || APP + '/node_modules/electron/dist/electron',
-    args: [...(process.env.OBSCL_PACKAGED ? [] : [APP]), '--no-sandbox', '--user-data-dir=' + path.join(root, 'ud')],
-    env: { ...process.env, HOME: home, XDG_CONFIG_HOME: '', XDG_DOCUMENTS_DIR: path.join(home, 'Documents'), OBSCL_GITHUB_API: `http://127.0.0.1:${server.address().port}`, ...extraEnv },
+    executablePath: process.env.TURBOCONFIG_PACKAGED || APP + '/node_modules/electron/dist/electron',
+    args: [...(process.env.TURBOCONFIG_PACKAGED ? [] : [APP]), '--no-sandbox', '--user-data-dir=' + path.join(root, 'ud')],
+    env: { ...process.env, HOME: home, XDG_CONFIG_HOME: '', XDG_DOCUMENTS_DIR: path.join(home, 'Documents'), TURBOCONFIG_GITHUB_API: `http://127.0.0.1:${server.address().port}`, ...extraEnv },
   })
   const page = await app.firstWindow()
   page.on('pageerror', (e) => console.log('[pageerror]', e.message))
@@ -335,7 +335,7 @@ const openBackup = async (t) => { await t.locator('button:has-text("Back up onli
   await app.close()
 
   console.log('10. git missing: the app says how to get it')
-  const g = await launch({ OBSCL_FAKE_NO_GIT: '1' })
+  const g = await launch({ TURBOCONFIG_FAKE_NO_GIT: '1' })
   await g.page.waitForSelector('text=One more thing is needed: Git')
   await g.page.screenshot({ path: OUT + '/g5-no-git.png', fullPage: true })
   check('offers a button and a command', (await g.page.locator('section.card:has-text("One more thing is needed")').innerText()).includes('Check again'))

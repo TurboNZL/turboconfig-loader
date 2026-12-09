@@ -79,12 +79,12 @@ export function SettingsPage() {
 
 /** Which tab the app opens on. Kept in this computer's browser storage (it is only a convenience). */
 function StartTabChoice() {
-  const get = () => { try { return localStorage.getItem('obscl.startTab') ?? 'installs' } catch { return 'installs' } }
+  const get = () => { try { return localStorage.getItem('turboconfig.startTab') ?? 'installs' } catch { return 'installs' } }
   const [v, setV] = useState(get)
   return (
     <label className="block text-sm">
       <span className="text-muted">Open on</span>
-      <select className="input w-full px-2 py-1.5 mt-1" value={v} onChange={(e) => { setV(e.target.value); try { localStorage.setItem('obscl.startTab', e.target.value) } catch { /* not kept */ } }} aria-label="Tab to open on">
+      <select className="input w-full px-2 py-1.5 mt-1" value={v} onChange={(e) => { setV(e.target.value); try { localStorage.setItem('turboconfig.startTab', e.target.value) } catch { /* not kept */ } }} aria-label="Tab to open on">
         <option value="home">Home</option>
         <option value="presets">Presets</option>
         <option value="installs">Installations</option>

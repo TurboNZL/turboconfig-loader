@@ -104,8 +104,8 @@ export function detectPluginVersions(install: ObsInstall, host: Host): Record<st
     } else if (host.platform === 'win32') {
       for (const dir of install.pluginDirs.filter((d) => host.isDir(d))) {
         // the folder goes in through the environment: arguments after -Command are glued onto the command, not passed as $args
-        const script = `Get-ChildItem -LiteralPath $env:OBSCL_DIR -Recurse -Filter *.dll | ForEach-Object { $_.BaseName + '|' + $_.VersionInfo.FileVersion }`
-        const text = execFileSync('powershell', ['-NoProfile', '-NonInteractive', '-Command', script], { encoding: 'utf8', timeout: 8000, env: { ...process.env, OBSCL_DIR: dir } })
+        const script = `Get-ChildItem -LiteralPath $env:TURBOCONFIG_DIR -Recurse -Filter *.dll | ForEach-Object { $_.BaseName + '|' + $_.VersionInfo.FileVersion }`
+        const text = execFileSync('powershell', ['-NoProfile', '-NonInteractive', '-Command', script], { encoding: 'utf8', timeout: 8000, env: { ...process.env, TURBOCONFIG_DIR: dir } })
         for (const line of text.split(/\r?\n/)) {
           const [n, v] = line.split('|')
           if (n && v?.trim() && !have(moduleKey(n))) out[moduleKey(n)] = v.trim().replace(/(\.0)+$/, '')

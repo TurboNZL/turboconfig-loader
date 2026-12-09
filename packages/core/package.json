@@ -1,5 +1,5 @@
 {
-  "name": "@obs-config-loader/core",
+  "name": "@turboconfig-loader/core",
   "version": "0.1.0",
   "private": true,
   "license": "MIT",

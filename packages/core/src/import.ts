@@ -1,6 +1,7 @@
 import * as fs from 'node:fs'
 import * as nodePath from 'node:path'
 import * as crypto from 'node:crypto'
+import { APP_DIR, OLD_APP_DIR } from './appdir.js'
 import type { Bundle, Manifest, Platform, PlatformMapEntry } from './types.js'
 import type { Host, ObsInstall } from './detect.js'
 import { BUILTIN_TOKENS, sanitizeFileName, pathModule, resolveJson, resolveString, type BuiltinToken, type TokenResolver } from './tokens.js'
@@ -28,7 +29,7 @@ export interface ImportOptions {
   variables?: Record<string, string>
   /** Local path for each external asset id. */
   assetFiles?: Record<string, string>
-  /** Where bundled media are written. Default: <configDir>/obs-config-loader/<bundle id>/media */
+  /** Where bundled media are written. Default: <configDir>/turboconfig-loader/<bundle id>/media */
   mediaDir?: string
   conflict?: ConflictMode
   /** Make the imported collection/profile the active one in global.ini. */
@@ -282,8 +283,11 @@ export function planImport(o: ImportOptions): ImportPlan {
   const subs: Substitution[] = []
   const writes: PlannedWrite[] = []
   const stamp = (o.now ?? new Date()).toISOString().replace(/[:.]/g, '-')
-  const backupDir = p.join(cfg, 'obs-config-loader', 'backups', stamp)
-  const mediaDir = o.mediaDir ?? p.join(cfg, 'obs-config-loader', m.id, 'media')
+  const backupDir = p.join(cfg, APP_DIR, 'backups', stamp)
+  // files an older version put in the old folder stay where the scenes already point
+  const oldMedia = p.join(cfg, OLD_APP_DIR, m.id, 'media')
+  const newMedia = p.join(cfg, APP_DIR, m.id, 'media')
+  const mediaDir = o.mediaDir ?? (host.exists(oldMedia) && !host.exists(newMedia) ? oldMedia : newMedia)
   const conflict = o.conflict ?? 'replace'
   const installedMods = installedModules(host, install)
   const encodersHere = availableEncoders(install)
@@ -589,7 +593,7 @@ export function applyImport(plan: ImportPlan): ApplyResult {
       backedUp.push(dest)
     }
     fs.mkdirSync(nodePath.dirname(w.path), { recursive: true })
-    const tmp = w.path + '.obscl-tmp'
+    const tmp = w.path + '.turboconfig-tmp'
     fs.writeFileSync(tmp, w.data)
     fs.renameSync(tmp, w.path)
     written.push(w.path)

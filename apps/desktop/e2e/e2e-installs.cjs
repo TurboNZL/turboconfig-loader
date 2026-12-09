@@ -1,6 +1,6 @@
 // End-to-end run of the Installations tab: an OBS follows one preset, ONE button adds its work to the preset, a clash is kept as an issue
 // (warning above the OBS, a number on Presets) and answered in a plain screen, and an OBS belongs to one preset only.
-//   xvfb-run -a node e2e/e2e-installs.cjs     (after `pnpm --filter @obs-config-loader/desktop build`)
+//   xvfb-run -a node e2e/e2e-installs.cjs     (after `pnpm --filter @turboconfig-loader/desktop build`)
 const { _electron: electron } = require('playwright')
 const fs = require('fs'), path = require('path'), os = require('os'), { execFileSync } = require('child_process')
 const APP = path.resolve(__dirname, '..')
@@ -26,8 +26,8 @@ fs.writeFileSync(path.join(cfg, 'user.ini'), '[Basic]\nProfile=Main\nProfileDir=
 
 ;(async () => {
   const app = await electron.launch({
-    executablePath: process.env.OBSCL_PACKAGED || APP + '/node_modules/electron/dist/electron',
-    args: [...(process.env.OBSCL_PACKAGED ? [] : [APP]), '--no-sandbox', '--user-data-dir=' + path.join(root, 'ud')],
+    executablePath: process.env.TURBOCONFIG_PACKAGED || APP + '/node_modules/electron/dist/electron',
+    args: [...(process.env.TURBOCONFIG_PACKAGED ? [] : [APP]), '--no-sandbox', '--user-data-dir=' + path.join(root, 'ud')],
     env: { ...process.env, HOME: home, XDG_CONFIG_HOME: '', XDG_DOCUMENTS_DIR: path.join(home, 'Documents') },
   })
   const page = await app.firstWindow()
