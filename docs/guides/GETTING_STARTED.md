@@ -1,6 +1,6 @@
 # Getting started
 
-OBS Config Loader moves your whole OBS setup between computers, and can keep it safely backed up. Your scenes, sources, stream and recording settings and pictures all travel together, and it works between Linux, Windows and Mac.
+TurboConfig Loader moves your whole OBS setup between computers, and can keep it safely backed up. Your scenes, sources, stream and recording settings and pictures all travel together, and it works between Linux, Windows and Mac.
 
 ## The words used in the app
 - **Add my changes**: from an OBS into the preset it follows (the one big button on each installation).
@@ -18,7 +18,7 @@ A **preset** is a complete copy of your OBS setup, kept on this computer: scene 
 - **Make a preset from my OBS** makes a preset from an OBS on this computer. Pick what to include and where it goes.
 - **Import a file…** turns a setup file (.obsbundle) into a preset in the app's presets folder, or puts an extras file (.obsextras) into the preset it belongs with. Its stream keys and files go inside the preset, on this computer only.
 - **Get one from GitHub…** downloads a preset you already have there (or paste any git address).
-- The presets folder is in the place your system keeps an app's own data (on Linux `~/.local/share/obs-config-loader/presets`). You can change it under **Settings**.
+- The presets folder is in the place your system keeps an app's own data (on Linux `~/.local/share/turboconfig-loader/presets`). You can change it under **Settings**.
 
 ## Three ways a preset is saved
 Each tile shows them in their own colour:

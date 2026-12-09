@@ -130,7 +130,7 @@ describe('captureLive', () => {
     const r2 = await captureLive({ host: h, install: inst, dir, onDirty: 'commit-first' })
     expect(r2.status).toBe('committed')
     const log = await repoLog(dir)
-    expect(log.map((l) => l.subject)).toContain('Changes made outside OBS Config Loader')
+    expect(log.map((l) => l.subject)).toContain('Changes made outside TurboConfig Loader')
     // both edits survive: the hand edit and the live one
     const merged = fs.readFileSync(p, 'utf8')
     expect(merged).toContain('Edited elsewhere')

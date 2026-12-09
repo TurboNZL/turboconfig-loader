@@ -83,9 +83,9 @@ const withKeys = path.join(root, 'with-keys.obsbundle'), noKeys = path.join(root
   await page.click('button:has-text("Import a file")')
   await page.waitForSelector('text=Added the preset')
   check('says the keys stay inside the preset', /stream keys? inside, which stay inside the preset on this computer/.test(await page.innerText('main')))
-  const presetDirs = fs.readdirSync(path.join(root, 'home/.local/share/obs-config-loader/presets'))
+  const presetDirs = fs.readdirSync(path.join(root, 'home/.local/share/turboconfig-loader/presets'))
   check('the preset is in the app\'s own data folder, not Documents', presetDirs.length === 1)
-  const p1 = path.join(root, 'home/.local/share/obs-config-loader/presets', presetDirs[0])
+  const p1 = path.join(root, 'home/.local/share/turboconfig-loader/presets', presetDirs[0])
   const kept = JSON.parse(fs.readFileSync(path.join(p1, 'local/keys.json'), 'utf8')).keys
   check('the keys are inside the preset, in its own private part', Object.values(kept).sort().join() === 'live_SECRET123,yt-SECRET456')
   check('and nowhere git can see', !fs.readFileSync(path.join(p1, 'manifest.json'), 'utf8').match(/SECRET/) && !require('child_process').execFileSync('git', ['log', '-p', '--all'], { cwd: p1, encoding: 'utf8' }).match(/SECRET/))

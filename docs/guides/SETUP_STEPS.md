@@ -50,7 +50,7 @@ A stream setup keeps a script in a folder with its own installer (`install.bat` 
 - **Linux and Mac:** `{{var:SCRIPT_FOLDER}}/install.sh`
 - tick **It opens its own window**
 
-A friend then does three things: install OBS Config Loader, open the file you sent, press **Apply**, then press **Open it** on the card that appears. That is all.
+A friend then does three things: install TurboConfig Loader, open the file you sent, press **Apply**, then press **Open it** on the card that appears. That is all.
 
 ## When a step does not work
 - **"Not ready yet: the folder … is not set"**: the person has not applied the preset yet, so the folder does not exist. Apply first.

@@ -15,7 +15,7 @@ import type { UpdateState } from './updateErrors.ts';
  */
 export const REPO = { owner: 'TurboNZL', repo: 'obs-config-loader' };
 /** The dpkg package name: electron-builder.yml `deb.packageName`. Used to confirm a .deb update really installed. */
-export const DEB_PACKAGE = 'obs-config-loader';
+export const DEB_PACKAGE = 'turboconfig-loader';
 
 export class Updates {
   state: UpdateState = { status: 'idle' };

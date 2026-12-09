@@ -95,7 +95,7 @@ const openBackup = async (t) => { await t.locator('button:has-text("Back up onli
   await new Promise((r) => server.listen(0, '127.0.0.1', r))
   const { app, page } = await launch()
   const card = require("./card-helper.cjs")(page)
-  const docs = path.join(home, '.local/share/obs-config-loader/presets')
+  const docs = path.join(home, '.local/share/turboconfig-loader/presets')
 
   console.log('1. sign in to GitHub from the app (Settings)')
   await page.click('nav >> text=Settings')

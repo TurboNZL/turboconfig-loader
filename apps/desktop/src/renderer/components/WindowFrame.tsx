@@ -20,7 +20,7 @@ export function WindowFrame() {
   const ctl = (a: 'minimize' | 'maximize' | 'close') => void window.obsLoader.window.control(a)
   return (
     <div className="bt-wf" onDoubleClick={() => ctl('maximize')}>
-      <span className="bt-wf-title">OBS Config Loader</span>
+      <span className="bt-wf-title">TurboConfig Loader</span>
       <div className="bt-wf-btns">
         <button type="button" className="bt-wf-btn" aria-label="Minimise" onClick={() => ctl('minimize')} onDoubleClick={(e) => e.stopPropagation()}>
           <svg {...icon}><path d="M2 7h10" /></svg>

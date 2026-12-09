@@ -353,12 +353,12 @@ const errText = (e: unknown) => redact((e as Error).message, loadGithubToken())
 /** A folder name for a new repository under Documents, never one that already has something in it. */
 /**
  * The app's own folder for presets, in the place each system keeps an app's own data (not Documents):
- * Linux ~/.local/share/obs-config-loader/presets, Windows %LOCALAPPDATA%\OBS Config Loader\Presets, macOS ~/Library/Application Support/OBS Config Loader/Presets.
+ * Linux ~/.local/share/turboconfig-loader/presets, Windows %LOCALAPPDATA%\TurboConfig Loader\Presets, macOS ~/Library/Application Support/TurboConfig Loader/Presets.
  */
 function defaultPresetsRoot(): string {
-  if (process.platform === 'linux') return path.join(process.env.XDG_DATA_HOME || path.join(app.getPath('home'), '.local', 'share'), 'obs-config-loader', 'presets')
-  if (process.platform === 'win32') return path.join(process.env.LOCALAPPDATA || app.getPath('appData'), 'OBS Config Loader', 'Presets')
-  return path.join(app.getPath('appData'), 'OBS Config Loader', 'Presets')
+  if (process.platform === 'linux') return path.join(process.env.XDG_DATA_HOME || path.join(app.getPath('home'), '.local', 'share'), 'turboconfig-loader', 'presets')
+  if (process.platform === 'win32') return path.join(process.env.LOCALAPPDATA || app.getPath('appData'), 'TurboConfig Loader', 'Presets')
+  return path.join(app.getPath('appData'), 'TurboConfig Loader', 'Presets')
 }
 const presetsRoot = () => loadSettings().presetsRoot || defaultPresetsRoot()
 
@@ -598,7 +598,7 @@ function registerIpc() {
         return { ok: true, message: `OBS is now version ${v}. Your settings were not touched.` }
       }
       if (plan.method === 'windows-installer') {
-        const rel = await (await fetch(OBS_RELEASE_API, { headers: { 'User-Agent': 'obs-config-loader' } })).json() as { assets?: { name: string; browser_download_url: string }[] }
+        const rel = await (await fetch(OBS_RELEASE_API, { headers: { 'User-Agent': 'turboconfig-loader' } })).json() as { assets?: { name: string; browser_download_url: string }[] }
         const a = (rel.assets ?? []).find((x) => /Windows-x64-Installer\.exe$/i.test(x.name))
         if (!a) return { ok: false, error: 'Could not find OBS\'s installer on its release page.' }
         const dest = path.join(app.getPath('temp'), a.name)
@@ -2012,7 +2012,7 @@ function registerIpc() {
 function createWindow() {
   const custom = loadSettings().customFrame === true
   const win = new BrowserWindow({
-    width: 1100, height: 760, minWidth: 820, minHeight: 560, title: 'OBS Config Loader',
+    width: 1100, height: 760, minWidth: 820, minHeight: 560, title: 'TurboConfig Loader',
     frame: !custom, autoHideMenuBar: true,
     webPreferences: {
       preload: path.join(__dirname, '../preload/preload.cjs'),
@@ -2031,7 +2031,7 @@ function createWindow() {
 
 if (!app.requestSingleInstanceLock()) app.quit()
 else {
-  ;(app as unknown as { setDesktopName?(n: string): void }).setDesktopName?.('obs-config-loader.desktop')
+  ;(app as unknown as { setDesktopName?(n: string): void }).setDesktopName?.('turboconfig-loader.desktop')
   void app.whenReady().then(() => {
     registerIpc()
     createWindow()

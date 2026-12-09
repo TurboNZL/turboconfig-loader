@@ -5,7 +5,7 @@ import { OBS_RELEASE_API, downloadFile, extractZipSafe } from './obsinstall.js'
 import type { InstallKind } from './detect.js'
 
 export async function latestObsVersion(f: typeof fetch = fetch): Promise<string> {
-  const res = await f(OBS_RELEASE_API, { headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'obs-config-loader' } })
+  const res = await f(OBS_RELEASE_API, { headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'turboconfig-loader' } })
   if (!res.ok) throw new Error(`OBS's release page did not answer (${res.status}).`)
   const j = (await res.json()) as { tag_name?: string }
   if (!j.tag_name) throw new Error('OBS\'s release page did not say which version is newest.')

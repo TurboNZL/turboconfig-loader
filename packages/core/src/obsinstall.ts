@@ -27,7 +27,7 @@ type Fetch = typeof fetch
 
 /** The newest portable (zip) build for 64-bit Windows. */
 export async function latestWindowsPortable(f: Fetch = fetch): Promise<ObsRelease> {
-  const res = await f(OBS_RELEASE_API, { headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'obs-config-loader' } })
+  const res = await f(OBS_RELEASE_API, { headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'turboconfig-loader' } })
   if (!res.ok) throw new Error(`OBS's download page did not answer (${res.status}). Check your internet connection and try again.`)
   const rel = (await res.json()) as { tag_name?: string; assets?: { name: string; size: number; browser_download_url: string; digest?: string }[] }
   const a = (rel.assets ?? []).find((x) => /Windows-x64\.zip$/i.test(x.name) && !/pdb|installer/i.test(x.name))
@@ -37,7 +37,7 @@ export async function latestWindowsPortable(f: Fetch = fetch): Promise<ObsReleas
 
 export async function downloadFile(url: string, dest: string, onProgress: (done: number, total: number) => void, f: Fetch = fetch): Promise<string> {
   fs.mkdirSync(nodePath.dirname(dest), { recursive: true })
-  const res = await f(url, { headers: { 'User-Agent': 'obs-config-loader' } })
+  const res = await f(url, { headers: { 'User-Agent': 'turboconfig-loader' } })
   if (!res.ok || !res.body) throw new Error(`The download did not start (${res.status}).`)
   const total = Number(res.headers.get('content-length') ?? 0)
   const hash = crypto.createHash('sha256')

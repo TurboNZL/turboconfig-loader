@@ -1,7 +1,7 @@
 # Installers for every platform. CI builds and attaches them to each release (.github/workflows/release.yml);
 # installed copies update themselves from those releases (electron/updater.ts, electron-updater).
 appId: app.turbonzl.obsconfigloader
-productName: OBS Config Loader
+productName: TurboConfig Loader
 copyright: Copyright (c) 2026 TurboNZL
 directories:
   buildResources: build
@@ -10,8 +10,8 @@ files:
   - out/**
   - package.json
 asar: true
-# lowercase names, os-arch, like every TurboNZL app: obs-config-loader-2026.11.0-linux-x64.deb
-artifactName: obs-config-loader-${version}-${os}-${arch}.${ext}
+# lowercase names, os-arch, like every TurboNZL app: turboconfig-loader-2026.11.0-linux-x64.deb
+artifactName: turboconfig-loader-${version}-${os}-${arch}.${ext}
 publish:
   provider: github
   owner: TurboNZL
@@ -21,14 +21,14 @@ linux:
   target: [deb, AppImage]
   category: Utility
   maintainer: TurboNZL <noreply@users.noreply.github.com>
-  executableName: obs-config-loader
+  executableName: turboconfig-loader
   syncDesktopName: true
   desktop:
     entry:
-      StartupWMClass: obs-config-loader
+      StartupWMClass: turboconfig-loader
       Comment: Load a whole OBS setup into any OBS install
 deb:
-  packageName: obs-config-loader
+  packageName: turboconfig-loader
 win:
   target: [{ target: nsis, arch: [x64] }]
 nsis:

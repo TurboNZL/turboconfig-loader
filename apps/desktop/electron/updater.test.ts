@@ -32,7 +32,7 @@ describe('deb install helpers', () => {
     expect(r.args).not.toContain('--setenv=HOME')
   })
   it('names the app in the terminal text and has a terminal for each common desktop', () => {
-    expect(terminalInstallScript('/tmp/a.deb')).toContain('OBS Config Loader')
+    expect(terminalInstallScript('/tmp/a.deb')).toContain('TurboConfig Loader')
     expect(TERMINALS.map((t) => t.bin)).toEqual(expect.arrayContaining(['konsole', 'gnome-terminal', 'xterm'])) // Kubuntu and GNOME
   })
 })

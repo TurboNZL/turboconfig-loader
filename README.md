@@ -1,4 +1,4 @@
-# OBS Config Loader
+# TurboConfig Loader
 
 A desktop app that finds your OBS Studio installs (native, Flatpak, Snap, portable, Windows, macOS) and applies a whole
 streaming setup into any of them from one open, documented file: scenes, sources, profiles, stream settings, media and
@@ -21,9 +21,9 @@ Every merge to `main` publishes a release with installers; installed copies upda
 
 | OS | Download from the [latest release](https://github.com/TurboNZL/obs-config-loader/releases/latest) |
 |---|---|
-| Linux (Debian, Ubuntu, Kubuntu) | `obs-config-loader-<version>-linux-amd64.deb` (or the `.AppImage`, which needs no root) |
-| Windows | `obs-config-loader-<version>-win-x64.exe` |
-| macOS | `obs-config-loader-<version>-mac-*.dmg` (not signed: right-click > Open the first time; it cannot update itself until it is signed) |
+| Linux (Debian, Ubuntu, Kubuntu) | `turboconfig-loader-<version>-linux-amd64.deb` (or the `.AppImage`, which needs no root) |
+| Windows | `turboconfig-loader-<version>-win-x64.exe` |
+| macOS | `turboconfig-loader-<version>-mac-*.dmg` (not signed: right-click > Open the first time; it cannot update itself until it is signed) |
 
 ## Running it from source
 ```

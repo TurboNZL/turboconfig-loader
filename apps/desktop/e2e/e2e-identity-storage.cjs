@@ -76,7 +76,7 @@ const s3 = http.createServer((req, res) => {
   await page.setViewportSize({ width: 1100, height: 1200 })
   await page.waitForSelector('text=Flatpak')
   const card = require("./card-helper.cjs")(page)
-  const docs = path.join(home, '.local/share/obs-config-loader/presets')
+  const docs = path.join(home, '.local/share/turboconfig-loader/presets')
   const dir = path.join(docs, 'Show')
   const bare = path.join(remotes, 'OBS-Config-Show.git')
   const authors = (cwd, ...ref) => git(cwd, 'log', ...(ref.length ? ref : ['--all']), '--format=%an <%ae>').split('\n').filter(Boolean)

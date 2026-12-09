@@ -81,7 +81,7 @@ async function gh<T>(token: string, path: string, init: RequestInit = {}, f: Fet
     res = await f(`${githubApiBase()}${path}`, {
       ...init,
       headers: {
-        Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', 'User-Agent': 'obs-config-loader',
+        Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', 'User-Agent': 'turboconfig-loader',
         Authorization: `Bearer ${token}`, ...(init.body ? { 'Content-Type': 'application/json' } : {}),
       },
     })
@@ -141,7 +141,7 @@ export async function githubCreateRepo(
   try {
     return toRepo(await gh<any>(token, opts.org ? `/orgs/${encodeURIComponent(opts.org)}/repos` : '/user/repos', {
       method: 'POST',
-      body: JSON.stringify({ name: clean, private: opts.private, description: opts.description ?? 'OBS setup, managed with OBS Config Loader', auto_init: false }),
+      body: JSON.stringify({ name: clean, private: opts.private, description: opts.description ?? 'OBS setup, managed with TurboConfig Loader', auto_init: false }),
     }, f))
   } catch (e) {
     if (e instanceof GithubError && e.status === 422) throw new GithubError(`${opts.org ? `${opts.org} already has` : 'You already have'} a repository called "${clean}" on GitHub. Pick another name.`, 422)
@@ -183,7 +183,7 @@ export async function githubRenameRepo(token: string, owner: string, repo: strin
 
 /** The link that opens GitHub's token page with the right permission ticked, so the user only has to press Generate. */
 export const GITHUB_TOKEN_URL =
-  'https://github.com/settings/tokens/new?scopes=repo&description=' + encodeURIComponent('OBS Config Loader')
+  'https://github.com/settings/tokens/new?scopes=repo&description=' + encodeURIComponent('TurboConfig Loader')
 
 // ── publishing, and turning a bundle into a repository ───────────────────────
 

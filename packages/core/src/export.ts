@@ -347,7 +347,7 @@ export const SECRETS_README = `WARNING: THIS FILE CONTAINS STREAM KEYS
 
 ${SECRETS_WARNING}
 
-It is an OBS Config Loader setup file (.obsbundle). Open it with OBS Config Loader (Load a setup file).
+It is an TurboConfig Loader setup file (.obsbundle). Open it with TurboConfig Loader (Load a setup file).
 If you only want to share your scenes and settings, export again and leave "Include my stream keys" unticked.
 `
 

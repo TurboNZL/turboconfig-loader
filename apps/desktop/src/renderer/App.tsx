@@ -77,7 +77,7 @@ export function App() {
       {current && <main className="flex-1 overflow-y-auto"><ScriptView tab={current} onClose={() => closeScript(current.key)} /></main>}
       <div className={'min-h-0 flex-1 ' + (current ? 'hidden' : 'flex')}>
       <nav className="bt-side bt-shell w-56 shrink-0 p-3 space-y-1" aria-label="Main">
-        <div className="px-2 py-3 font-bold">OBS Config Loader</div>
+        <div className="px-2 py-3 font-bold">TurboConfig Loader</div>
         {TABS.map(([id, label, icon]) => (
           <button key={id} className="bt-nav w-full text-left px-3 py-2 flex items-center gap-2.5" aria-current={tab === id ? 'page' : undefined} onClick={() => go(id)}>
             <Icon name={icon} size={17} />{label}{id === 'presets' && issues > 0 && <span className="ml-auto text-xs font-semibold rounded-full px-1.5 py-0.5 bg-warn/20" aria-label={`${issues} preset${issues === 1 ? '' : 's'} need${issues === 1 ? 's' : ''} attention`}>({issues})</span>}

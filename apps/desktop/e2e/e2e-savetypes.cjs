@@ -49,7 +49,7 @@ fs.writeFileSync(path.join(cfg, 'user.ini'), '[Basic]\nProfile=Main\nProfileDir=
   await page.setViewportSize({ width: 1300, height: 1000 })
   await page.waitForSelector('text=Flatpak')
   const tile = require("./card-helper.cjs")(page, (n) => `section[aria-label="Preset ${n}"]`)
-  const presets = path.join(home, '.local/share/obs-config-loader/presets')
+  const presets = path.join(home, '.local/share/turboconfig-loader/presets')
   const saveTo = (p) => app.evaluate(({ dialog }, f) => { dialog.showSaveDialog = async () => ({ canceled: false, filePath: f }) }, p)
 
   console.log('1. save a preset: it holds everything, and the script folder travels with it')

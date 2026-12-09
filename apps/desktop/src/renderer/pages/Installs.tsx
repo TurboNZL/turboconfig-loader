@@ -198,7 +198,7 @@ function InstallCard({ i, presets, refresh, go, applyRepo, tick }: { i: InstallI
       </div>
       <KindPanel kind="local" icon="drive" title="This OBS and its preset">
         <p className="text-sm">{status}</p>
-        {live?.loader && changes === 0 && <p className="text-xs text-muted">OBS Config Loader was updated ({live.loader.from} to {live.loader.to}) and now reads {names(live.loader.files)} differently. OBS itself has not changed since {new Date(live.loader.obsChanged).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}, so this is the app, not an edit. “Add my changes” refreshes the preset.</p>}
+        {live?.loader && changes === 0 && <p className="text-xs text-muted">TurboConfig Loader was updated ({live.loader.from} to {live.loader.to}) and now reads {names(live.loader.files)} differently. OBS itself has not changed since {new Date(live.loader.obsChanged).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}, so this is the app, not an edit. “Add my changes” refreshes the preset.</p>}
         {i.presetPath && (changes > 0 || updates > 0) && (
           <button className="btn btn-ghost px-2 py-0.5 text-xs inline-flex items-center gap-1" onClick={() => setSeeing(true)}><Icon name="diff" size={13} /> See what changed</button>
         )}

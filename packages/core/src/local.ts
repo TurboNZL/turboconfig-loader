@@ -54,7 +54,7 @@ const sharedOf = (s: LocalSettings) => {
   if (s.storage) out.storage = s.storage
   return out
 }
-const sharedText = (s: LocalSettings) => JSON.stringify({ note: 'This preset\'s own settings (what is uploaded, where big files are kept). Saved with the preset by OBS Config Loader.', ...sharedOf(s) }, null, 2) + '\n'
+const sharedText = (s: LocalSettings) => JSON.stringify({ note: 'This preset\'s own settings (what is uploaded, where big files are kept). Saved with the preset by TurboConfig Loader.', ...sharedOf(s) }, null, 2) + '\n'
 const hashOf = (t: string) => crypto.createHash('sha256').update(t).digest('hex').slice(0, 16)
 
 function readLocalRaw(dir: string): LocalSettings {

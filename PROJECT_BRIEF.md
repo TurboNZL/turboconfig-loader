@@ -1,4 +1,4 @@
-# OBS Config Loader: project brief
+# TurboConfig Loader: project brief
 
 ## Goal and user
 Anyone running OBS Studio on more than one machine, OS or install type who wants one setup applied everywhere. Public tool, not tied to any one streamer's setup.

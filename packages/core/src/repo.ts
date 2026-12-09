@@ -58,7 +58,7 @@ export function withIdentity(base: GitRunner, who: GitIdentity | undefined): Git
 async function identity(dir: string, git: GitRunner): Promise<string[]> {
   const email = (await git(['config', 'user.email'], dir)).stdout.trim()
   const name = (await git(['config', 'user.name'], dir)).stdout.trim()
-  return [...(name ? [] : ['-c', 'user.name=OBS Config Loader']), ...(email ? [] : ['-c', 'user.email=obs-config-loader@localhost'])]
+  return [...(name ? [] : ['-c', 'user.name=TurboConfig Loader']), ...(email ? [] : ['-c', 'user.email=turboconfig-loader@localhost'])]
 }
 
 // ── status ───────────────────────────────────────────────────────────────────
@@ -699,7 +699,7 @@ export async function captureLive(o0: CaptureOptions): Promise<CaptureResult> {
   const uploadMedia = settings.cloud?.media ?? []
   if (st.dirtyFiles.length && !o.dryRun) {
     if (o.onDirty !== 'commit-first') return { status: 'dirty', files: st.dirtyFiles }
-    await commitAll(o.dir, 'Changes made outside OBS Config Loader', git)
+    await commitAll(o.dir, 'Changes made outside TurboConfig Loader', git)
   }
   const { head, base, unsynced } = await baseFor(o.dir, o.install, git)
   // What the preset leaves out is what it says NOW (its current files), not what it said at the commit OBS last matched.
@@ -755,7 +755,7 @@ export async function captureLive(o0: CaptureOptions): Promise<CaptureResult> {
       const keeping = !!o.keepPresetFiles?.length || Object.keys(o.keepPresetParts ?? {}).length > 0
       let obsOnly: string | undefined
       if (keeping && !o.dryRun && (await git(['diff', '--cached', '--quiet'], wt)).code !== 0) {
-        const c = await git([...id, 'commit', '-q', '-m', `Live edits from ${o.install.label}`, ...(o.appVersion ? ['-m', `Saved-with: OBS Config Loader ${o.appVersion}`] : [])], wt)
+        const c = await git([...id, 'commit', '-q', '-m', `Live edits from ${o.install.label}`, ...(o.appVersion ? ['-m', `Saved-with: TurboConfig Loader ${o.appVersion}`] : [])], wt)
         if (c.code === 0) obsOnly = (await git(['rev-parse', 'HEAD'], wt)).stdout.trim()
       }
       if (o.keepPresetParts) await keepBackParts(wt, base, o.keepPresetParts, git)
@@ -793,7 +793,7 @@ export async function captureLive(o0: CaptureOptions): Promise<CaptureResult> {
         return { status: 'committed', files: local, commit: (await git(['rev-parse', '--short', 'HEAD'], o.dir)).stdout.trim(), merged: false, ...loc }
       }
       if (files.length && (await git(['diff', '--cached', '--quiet'], wt)).code !== 0) {
-        const c = await git([...id, 'commit', '-m', `Live edits from ${o.install.label}`, ...(o.appVersion ? ['-m', `Saved-with: OBS Config Loader ${o.appVersion}`] : [])], wt)
+        const c = await git([...id, 'commit', '-m', `Live edits from ${o.install.label}`, ...(o.appVersion ? ['-m', `Saved-with: TurboConfig Loader ${o.appVersion}`] : [])], wt)
         if (c.code !== 0) return { status: 'error', message: `git commit failed: ${c.stderr.trim() || c.stdout.trim()}` }
       }
       const live = (await git(['rev-parse', 'HEAD'], wt)).stdout.trim()
@@ -1022,7 +1022,7 @@ export async function lastSavedWithLoader(dir: string, git: GitRunner = defaultG
   const r = await git(['--no-optional-locks', 'log', '-50', '--format=%(trailers:key=Saved-with,valueonly,separator=%x2C)%x00'], dir)
   if (r.code !== 0) return null
   for (const chunk of r.stdout.split('\0')) {
-    const m = /OBS Config Loader\s+(\S+)/.exec(chunk)
+    const m = /(?:TurboConfig|OBS Config) Loader\s+(\S+)/.exec(chunk)
     if (m) return m[1]
   }
   return null

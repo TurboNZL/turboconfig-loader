@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "license": "MIT",
-  "description": "OBS Config Loader: load a whole OBS setup into any OBS install",
+  "description": "TurboConfig Loader: load a whole OBS setup into any OBS install",
   "author": {
     "name": "TurboNZL",
     "email": "noreply@users.noreply.github.com"
@@ -44,5 +44,5 @@
     "vitest": "^3.0.0"
   },
   "homepage": "https://github.com/TurboNZL/obs-config-loader",
-  "desktopName": "obs-config-loader.desktop"
+  "desktopName": "turboconfig-loader.desktop"
 }

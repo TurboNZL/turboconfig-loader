@@ -9,7 +9,7 @@ export interface Guide { name: string; title: string; group: 'Start' | 'More'; l
 
 const TITLE: Record<string, [string, Guide['group']]> = {
   GETTING_STARTED: ['Getting started', 'Start'],
-  README: ['About OBS Config Loader', 'Start'],
+  README: ['About TurboConfig Loader', 'Start'],
 }
 const ORDER = Object.keys(TITLE)
 
